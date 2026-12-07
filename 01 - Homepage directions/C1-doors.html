@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian Company Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Crimson+Pro:wght@400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #000;
+  --night: #0b0c0e;
+  --ink: #111214;
+  --ink-2: #3d3d3d;
+  --rule: #c9cbcc;
+  --ground: #f1f2f2;
+  --white: #fff;
+  --slate: #2b2e33;
+  --slate-2: #3a3e45;
+  --red: #de2424;
+  --red-deep: #ae1e24;
+  --display: "Oswald", "Arial Narrow", sans-serif;
+  --sans: "Public Sans", system-ui, sans-serif;
+  --gutter: clamp(16px, 4.4vw, 64px); /* the store pages' gutter: 56px at 1280 */
+  --ease: .12s ease-out;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px; --s7: 96px; --s8: 128px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* Every link hover is the same calm one: an underline that fades in, nothing moves. */
+.hl { text-decoration-line: underline; text-decoration-color: transparent; transition: text-decoration-color var(--ease); }
+button { font: inherit; color: inherit; }
+::selection { background: var(--red-deep); color: var(--white); }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+.on-dark :focus-visible { outline-color: var(--white); }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.wrap { width: 100%; max-width: calc(1312px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+
+.skip {
+  position: absolute; left: var(--s2); top: -100px; z-index: 20;
+  background: var(--white); color: var(--black); padding: 12px 18px; font-weight: 600;
+}
+.skip:focus { top: var(--s2); }
+
+/* ---------- Buttons: fully rounded ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px;
+  font: 600 17px/1.2 var(--sans); text-decoration: none;
+  border: 2px solid transparent; border-radius: 999px;
+  cursor: pointer; transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+}
+.btn-primary { background: var(--red); color: var(--white); border-color: var(--red); font-weight: 700; }
+.btn-primary:hover { background: var(--red-deep); border-color: var(--red-deep); }
+.btn-outline { background: transparent; color: var(--white); border-color: var(--white); }
+.btn-outline:hover { background: rgba(255, 255, 255, .16); }
+.btn-dark { background: var(--night); color: var(--white); border-color: var(--night); }
+.btn-dark:hover { background: var(--ink-2); border-color: var(--ink-2); }
+
+/* ---------- Header: transparent over the photograph ---------- */
+.site-header { position: absolute; inset: 0 0 auto; z-index: 5; color: var(--white); transition: background-color .15s; }
+.site-header.is-open { background: var(--night); }
+.bar { display: flex; align-items: center; gap: var(--s4); padding-top: var(--s3); }
+.logo { flex: none; display: inline-flex; align-items: center; min-height: 44px; vertical-align: top; }
+.logo img { height: 32px; width: auto; }
+
+/* Search: a wide borderless slate field with its own word and icon as the label. */
+.search { flex: 1 1 auto; max-width: 640px; min-width: 220px; }
+.field {
+  display: flex; align-items: center; height: 44px; border-radius: 999px;
+  background: var(--slate); color: var(--white); transition: background-color var(--ease);
+}
+.field:hover { background: #33363c; }
+.field:focus-within { background: var(--slate-2); box-shadow: 0 0 0 2px var(--white); }
+.field label { display: inline-flex; align-items: center; gap: 10px; height: 100%; padding: 0 12px 0 20px; font-weight: 600; font-size: 15px; cursor: text; flex: none; }
+.field input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 22px 0 4px;
+  font: 400 16px var(--sans); color: var(--white); background: transparent;
+  border: 0; outline: none; -webkit-appearance: none; appearance: none; caret-color: var(--white);
+}
+.field input::-webkit-search-decoration, .field input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.util { display: flex; gap: 4px; margin-left: auto; white-space: nowrap; }
+.util a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px;
+  font: 600 15px var(--sans); color: var(--white); text-decoration: underline transparent; transition: text-decoration-color var(--ease);
+}
+.util a { text-decoration-thickness: 2px; }
+.util a:hover { text-decoration-color: currentColor; }
+.primary ul { display: flex; flex-wrap: wrap; column-gap: 28px; margin-top: 4px; }
+.primary a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font: 600 15px var(--sans); color: var(--white); text-decoration: underline transparent; transition: text-decoration-color var(--ease); white-space: nowrap;
+}
+.primary a { text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.primary a:hover { text-decoration-color: currentColor; }
+
+/* The search panel drops from the bar as a near-black band: words left, products right. */
+.panel {
+  position: absolute; left: 0; right: 0; top: 100%;
+  background: var(--night); color: var(--white); padding-block: var(--s3) var(--s5);
+  border-top: 1px solid #2b2e33;
+}
+.panel[hidden] { display: none; }
+.panel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: var(--s3) var(--s6); }
+.panel h2 { font: 700 16px/1.3 var(--sans); color: var(--white); margin-bottom: var(--s1); }
+.words a {
+  display: flex; align-items: center; min-height: 44px;
+  font: 400 18px var(--sans); color: var(--white); text-decoration: underline transparent; transition: text-decoration-color var(--ease);
+}
+.words a { text-decoration-thickness: 2px; }
+.words a:hover, .words a:focus-visible { text-decoration-color: currentColor; }
+.rows li a {
+  display: flex; align-items: center; gap: var(--s2); min-height: 68px; padding: 8px 12px 8px 0;
+  color: var(--white); text-decoration: none; border-bottom: 1px solid #2b2e33;
+  transition: background-color var(--ease);
+}
+.rows li a:hover { background: #17191c; }
+.rows img { width: 52px; height: 52px; object-fit: contain; background: var(--ground); padding: 4px; flex: none; }
+.rows .nm { flex: 1; font-weight: 600; font-size: 16px; }
+.rows .kd { color: #c6c8cb; font-size: 15px; }
+.rows .none { padding: var(--s2) 0; color: var(--white); }
+.panel .all { margin-top: var(--s3); }
+.btn-light { background: var(--white); color: var(--ink); border-color: var(--white); }
+.btn-light:hover { background: var(--ground); }
+
+/* ---------- First screen (as approved) ---------- */
+.top { position: relative; background: var(--night); color: var(--white); container-type: inline-size; }
+.hero {
+  position: relative; overflow: hidden;
+  /* The headline scales with the width, capped by the height and by a fixed 80px. */
+  --h1: min(6.1cqw, 10svh, calc(12svh - 20px), 80px);
+  --lede-gap: min(16px, 2svh);
+  --foot-gap: min(20px, 2.4svh);
+  --foot-pad: min(28px, 3.2svh);
+  /* Height of the words under the road: two headline lines, lede, buttons. A script measures it
+     (--content) so every front state lands the road just above its own words. */
+  --content: calc(1.8 * var(--h1) + 26px + 48px + var(--lede-gap) + var(--foot-gap));
+  --below: calc(0.105 * var(--h1) + var(--content) + var(--foot-pad));
+  --road: max(240px, min(36.7cqw, 100svh - var(--below)));
+  /* No min-height: the hero is the road plus the words, so it never leaves an empty band. */
+}
+.hero-photo {
+  position: absolute; left: 0; top: calc(var(--road) - 44.1cqw);
+  width: 100%; max-width: none; height: auto; clip-path: inset(0 0 0.5% 0);
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99%); mask-image: linear-gradient(to bottom, #000 88%, transparent 99%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 280px; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,.55) 0, rgba(0,0,0,.42) 120px, rgba(0,0,0,0) 280px);
+}
+.hero-body { position: relative; z-index: 2; padding-top: calc(var(--road) + 0.105 * var(--h1)); padding-bottom: var(--foot-pad); }
+.hero h1 {
+  font: 900 var(--h1)/.9 var(--display); text-transform: uppercase; letter-spacing: .002em;
+  color: var(--white);
+}
+.hero h1 .l { display: block; }
+.lede { margin-top: var(--lede-gap); font-size: 18px; line-height: 1.45; color: var(--white); }
+.hero-foot { margin-top: var(--foot-gap); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s2) var(--s3); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.account {
+  display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 12px;
+  min-height: 48px; color: var(--white); text-align: right;
+}
+.account .k { grid-column: 1 / -1; font-size: 15px; line-height: 1.3; }
+.account .v { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+/* Anniversary front: the same giant 10 as the band, the height of the two headline lines beside it. */
+.hero[data-front="anniversary"] h1 { display: flex; align-items: flex-end; gap: calc(.2 * var(--h1)); }
+.hero h1 .a-num { flex: none; font-size: calc(2.1 * var(--h1)); line-height: .8; letter-spacing: -.03em; }
+.hero h1 .a-words { display: block; }
+.hero h1 .a-br { display: none; }
+.mark { width: 12px; height: 12px; background: var(--red); flex: none; display: inline-block; }
+
+/* ---------- Doors ---------- */
+main { background: var(--ground); padding-bottom: 72px; }
+.door { display: flex; flex-direction: column; color: var(--ink); text-decoration: none; }
+.door-pic { position: relative; display: block; overflow: hidden; }
+.door-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.door-name {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--s3);
+  padding-top: 20px;
+}
+.door-word { font: 900 var(--word, 74px)/.95 var(--display); text-transform: uppercase; letter-spacing: .004em; color: var(--black); }
+.door-go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 600 16px var(--sans); color: var(--ink); }
+.door-word.hl { text-decoration-thickness: 5px; text-underline-offset: 8px; }
+.door-go.hl { text-decoration-thickness: 2px; }
+.door:hover .hl { text-decoration-color: currentColor; }
+.door:focus-visible { outline: 4px solid var(--black); outline-offset: 6px; }
+
+/* Women and Men: the two photographs, side by side, straight under the first screen. */
+.people { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); padding-top: var(--s2); }
+.people .door-pic { aspect-ratio: 6 / 5; }
+.pic-women > img { object-position: 54% 30%; }
+.pic-men > img { object-position: 30% 30%; }
+
+/* New for winter: one calm row of cut-outs straight on the ground. */
+.sec { padding-top: 104px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s3); margin-bottom: var(--s3); }
+.sec h2 { font: 900 54px/.9 var(--display); text-transform: uppercase; letter-spacing: .004em; color: var(--black); }
+.more { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 600 16px var(--sans); color: var(--ink); text-decoration: underline transparent; transition: text-decoration-color var(--ease); }
+.more { text-decoration-thickness: 2px; }
+.more:hover { text-decoration-color: currentColor; }
+.row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4); }
+.item a { display: block; color: var(--ink); text-decoration: none; }
+.item img { width: 100%; aspect-ratio: 530 / 689; object-fit: contain; }
+.item .nm { display: block; margin-top: 4px; font: 600 16px/1.35 var(--sans); }
+.item .nm { text-decoration-thickness: 2px; }
+.item a:hover .nm { text-decoration-color: currentColor; }
+
+/* The rest of the catalog: two groups of cut-outs straight on the ground, like the row above. */
+.more-doors { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.set { aspect-ratio: 16 / 10; display: flex; align-items: flex-end; justify-content: center; padding: 0 4%; }
+.set > img { position: static; inset: auto; width: 30%; height: auto; object-fit: contain; margin-inline: -3%; }
+.set > img.lead { width: 44%; position: relative; z-index: 1; }
+.more-doors .door { --word: 48px; }
+.more-doors .door-name { flex-direction: column; align-items: flex-start; gap: 6px; }
+
+/* Ten years: one full-bleed band, the loudest thing on the page. White type only. */
+.ten { margin-top: 104px; background: var(--red); color: var(--white); padding-block: 88px 80px; overflow: hidden; }
+.ten-title { display: flex; align-items: flex-end; gap: 0 var(--s5); color: var(--white); }
+.ten-num { flex: none; font: 900 var(--ten, min(40vw, 576px))/.82 var(--display); letter-spacing: -.03em; margin-left: -.04em; }
+.ten-words { display: flex; flex-direction: column; gap: 10px; font: 900 var(--ten-w, min(8vw, 115px))/.88 var(--display); text-transform: uppercase; letter-spacing: .004em; }
+.ten-words > span { white-space: nowrap; }
+.ten-count { display: inline-block; min-width: 2.05em; font-variant-numeric: tabular-nums; }
+.ten-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s4) var(--s6); margin-top: var(--s6); }
+.ten-foot p { font-size: 18px; line-height: 1.5; color: var(--white); max-width: 40rem; text-wrap: pretty; }
+.ten-foot p + p { margin-top: 12px; }
+.ten-foot .btn-light { color: var(--ink); }
+.ten-armed .ten-num { clip-path: inset(100% 0 0 0); }
+/* The ten-year award: a Guardian-engraved corporate award beside the type, never under it.
+   ?award=night (default) | plinth | crystal picks the setting. Remove the figure and the band is the plain red one. */
+.ten:has(.ten-award) { position: relative; --ten: min(39vw, 562px); --ten-w: min(5.8vw, 84px); --award-right: calc(max(0px, (100% - 1312px - 2 * var(--gutter)) / 2) + var(--gutter)); }
+.ten:has(.ten-award) .ten-foot { grid-template-columns: minmax(0, 40rem); }
+.ten:has(.ten-award) .ten-foot .btn { justify-self: start; }
+.ten-award { position: absolute; margin: 0; pointer-events: none; }
+.ten-award img { display: block; width: 100%; height: auto; }
+.ten-award .ten-award-mirror { display: none; }
+
+/* A. Award night: black band, red 10, the award on a gloss floor with its reflection. */
+.ten[data-award="night"] { background: linear-gradient(90deg, rgb(11 12 14 / .9), rgb(11 12 14 / .72) 55%, rgb(11 12 14 / .9)), url(assets/photos/m100-rotator-mono.webp) 30% 60% / cover var(--night); }
+.ten[data-award="night"] .ten-num { color: var(--red); }
+.ten[data-award="night"] .ten-foot .btn-light { background: var(--red); border-color: var(--red); color: var(--white); }
+.ten[data-award="night"] .ten-foot .btn-light:hover { background: var(--red-deep); border-color: var(--red-deep); }
+.ten[data-award="night"] .ten-award { right: var(--award-right); bottom: 0; width: min(15vw, 216px); }
+.ten[data-award="night"] .ten-award-mirror { display: block; transform: scaleY(-1); margin-top: 2px; height: 120px !important; object-fit: cover; object-position: bottom;
+  opacity: .22; -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%); }
+
+/* B. On a plinth: red band, the black award on a black display block rising from the bottom edge.
+   The truck is multiplied into the red, so nothing behind the white type is lighter than plain red (4.79:1). */
+.ten[data-award="plinth"] { background: url(assets/photos/m100-rotator-mono.webp) 30% 60% / cover var(--red); background-blend-mode: multiply; }
+.ten[data-award="plinth"] .ten-award { right: var(--award-right); bottom: 0; width: min(19vw, 280px); padding-bottom: min(9vw, 128px); }
+.ten[data-award="plinth"] .ten-award img { width: 80%; margin-inline: auto; position: relative; z-index: 1; margin-bottom: -6px; }
+.ten[data-award="plinth"] .ten-award::before { content: ""; position: absolute; inset: auto 0 0; height: min(9vw, 128px); background: var(--night); }
+.ten[data-award="plinth"] .ten-award::after { content: ""; position: absolute; inset: auto 0 min(9vw, 128px); height: 10px; background: var(--slate); }
+/* Rendered in 3D (assets/award-3d.js): the canvas draws the award and its block, so the photo and CSS block step aside. */
+.ten[data-award="plinth"] .ten-award.is-3d { padding: 0; width: min(21vw, 304px); aspect-ratio: 3 / 7; }
+.ten-award.is-3d::before, .ten-award.is-3d::after, .ten-award.is-3d img { display: none; }
+.ten-award canvas { display: block; width: 100%; height: 100%; }
+
+/* C. Crystal on a desk: split band, type on red, the crystal award photo filling the right side. */
+.ten[data-award="crystal"] { --ten: min(23vw, 332px); --ten-w: min(4.3vw, 62px); }
+.ten[data-award="crystal"] .wrap { padding-right: calc(42% + var(--s5)); }
+.ten[data-award="crystal"] .ten-award { inset: 0 0 0 auto; width: 42%; }
+.ten[data-award="crystal"] .ten-award img { height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+/* Business cards: a dark band across the page, the card lies flat on it. */
+.cards { margin-top: 104px; background: var(--night); color: var(--white); padding-block: 88px; }
+.cards-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s6); align-items: center; }
+.cards-copy h2 { font: 900 54px/.9 var(--display); text-transform: uppercase; color: var(--white); text-wrap: balance; }
+.cards-copy p { margin-top: var(--s3); font-size: 18px; color: var(--white); max-width: 30ch; text-wrap: pretty; }
+.cards-copy .btn { margin-top: var(--s4); }
+.card-img { justify-self: end; width: min(100%, 560px); display: block; height: auto; aspect-ratio: 252 / 144; background: #FFFFFF; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+/* Card text: the business card editor's own faces and inks (editor.css), so the two match. */
+.card-img text { text-rendering: geometricPrecision; font-kerning: normal; }
+.card-img .t-name { font-family: "Times New Roman", Times, serif; font-weight: 700; fill: #C01830; }
+.card-img .t-title { font-family: "Times New Roman", Times, serif; font-weight: 400; font-style: italic; fill: #201820; }
+.card-img .t-contact { font-family: "Minion Pro", "Crimson Pro", Georgia, serif; font-weight: 400; fill: #201820; }
+
+/* Logos this account can order: one quiet line. */
+.cleared { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding-top: var(--s6); }
+.cleared p { font-size: 16px; color: var(--ink); }
+.cleared ul { display: flex; align-items: center; gap: var(--s5); }
+.cleared .lg-wide { height: 22px; width: auto; }
+.cleared .lg-high { height: 30px; width: auto; }
+.ace { font: 900 26px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; color: var(--black); white-space: nowrap; }
+.regions-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: var(--s2); font: 600 16px var(--sans); color: var(--ink); text-decoration: underline; }
+.regions-link { text-decoration-color: rgba(17, 18, 20, .45); transition: text-decoration-color var(--ease); }
+.regions-link:hover { text-decoration-color: currentColor; }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--night); color: var(--white); padding-block: 56px 40px; }
+.foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid rgba(255,255,255,.4); }
+.site-footer .logo img { height: 32px; }
+.site-footer .account { min-height: 0; }
+.foot-nav ul { display: flex; flex-wrap: wrap; column-gap: var(--s4); margin-top: var(--s2); }
+.foot-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--white); text-decoration: underline transparent; transition: text-decoration-color var(--ease); }
+.foot-nav a { text-decoration-thickness: 2px; }
+.foot-nav a:hover { text-decoration-color: currentColor; }
+.built { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2) var(--s4); }
+.built p { color: var(--white); }
+.tagline { font: 900 26px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1100px) {
+  .bar { gap: var(--s3); }
+  .logo img { height: 32px; }
+  .util a { padding: 0 6px; }
+  .primary ul { column-gap: var(--s3); }
+  .door { --word: 54px; }
+  .sec h2, .cards-copy h2 { font-size: 44px; }
+  .ten { padding-block: 72px 64px; }
+  .ten-title { gap: 0 var(--s4); }
+  .row { gap: var(--s3); }
+  .cards { padding-block: 64px; }
+  .cards-body { grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .panel-grid { gap: var(--s3) var(--s5); }
+  .more-doors .door { --word: 38px; }
+  /* The lede takes two lines here (the script measures the real height when it runs). */
+  .hero { --content: calc(1.8 * var(--h1) + 52px + 48px + var(--lede-gap) + var(--foot-gap)); }
+}
+@media (max-width: 900px) {
+  .search { min-width: 0; }
+  .row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); }
+  .item .nm { font-size: 15px; }
+  /* The account context moves above the buttons as one line. */
+  .hero { --content: calc(1.8 * var(--h1) + 52px + 48px + 37px + var(--lede-gap) + var(--foot-gap)); }
+  .hero-foot { flex-direction: column; align-items: flex-start; gap: var(--s2); }
+  .hero .account { order: -1; display: block; text-align: left; min-height: 0; }
+  .hero .account .k, .hero .account .v { display: inline; }
+  .hero .account .mark { margin: 0 4px 0 6px; }
+}
+
+/* ---------- Phone: slim header, search row, a category row that stays ---------- */
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .site-header { position: sticky; top: -108px; background: var(--night); }
+  .bar { flex-wrap: wrap; gap: 0 4px; padding-top: 0; }
+  .bar .logo { flex: 1 1 0; min-width: 0; height: 52px; }
+  .bar .logo img { width: auto; height: 22px; max-width: 100%; }
+  .util { gap: 0; margin-right: -8px; }
+  .util a { padding: 0 8px; font-size: 15px; gap: 6px; }
+  .util .icon { width: 18px; height: 18px; }
+  .search { order: 3; flex: 1 1 100%; max-width: none; height: 56px; }
+  .field { height: 48px; }
+  .field label { padding-left: 18px; }
+  .field input { font-size: 16px; }
+  .primary { margin-inline: calc(-1 * var(--gutter)); }
+  .primary ul {
+    flex-wrap: nowrap; overflow-x: auto; column-gap: 22px; margin-top: 0; padding-inline: var(--gutter);
+    scrollbar-width: none; border-top: 1px solid #23262a;
+  }
+  .primary ul::-webkit-scrollbar { display: none; }
+  .primary a { font-size: 15px; min-height: 46px; }
+  .panel { top: 108px; padding-block: var(--s2) var(--s3); max-height: calc(100svh - 108px); overflow-y: auto; }
+  .panel-grid { grid-template-columns: 1fr; gap: var(--s2); }
+  .panel h2 { font-size: 15px; }
+  .words ul { display: flex; flex-wrap: wrap; column-gap: 20px; }
+  .words a { font-size: 17px; min-height: 44px; }
+  .rows li a { min-height: 64px; gap: 12px; }
+  .rows img { width: 48px; height: 48px; }
+  .rows .nm { font-size: 16px; }
+  .rows .kd { font-size: 15px; }
+  .panel .all { width: 100%; }
+
+  .hero { min-height: 0; }
+  .hero::before { display: none; }
+  .hero-photo { width: 170cqw; left: -46cqw; top: -26cqw; clip-path: none; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); }
+  .hero-body { --h1: 13.4cqw; padding-top: calc(46cqw + 0.105 * var(--h1)); padding-bottom: var(--s3); }
+  .hero h1 .l { display: inline; }
+  .hero[data-front="anniversary"] h1 .l { display: block; }
+  /* Phone: the 10 beside "Years of / Guardian.", the years on a full line under both. */
+  .hero[data-front="anniversary"] h1 { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: calc(.2 * var(--h1)); }
+  .hero h1 .a-words { display: contents; }
+  .hero h1 .a-words .l + .l { grid-column: 1 / -1; }
+  .hero h1 .a-br { display: inline; }
+  .lede { font-size: 16px; margin-top: 12px; }
+  .hero-foot { flex-direction: column; align-items: stretch; margin-top: var(--s2); gap: var(--s2); }
+  .actions { flex-direction: column; gap: 10px; }
+  .actions .btn { width: 100%; min-height: 50px; font-size: 18px; }
+  .hero .account { order: 2; display: block; text-align: left; min-height: 0; }
+  .account .k, .account .v { display: inline; font-size: 15px; }
+  .account .v { font-weight: 700; }
+  .account .mark { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 2px; }
+
+  main { padding-bottom: var(--s6); }
+  .people { gap: 8px; padding-top: 8px; margin-inline: -8px; }
+  .people .door-pic { aspect-ratio: 4 / 5; }
+  .door, .more-doors .door { --word: 34px; }
+  .more-doors .door { --word: 26px; }
+  .door-name { flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 8px 0; }
+  .more-doors .door-name { padding-inline: 0; }
+  .door-go { font-size: 15px; min-height: 36px; gap: 6px; }
+  .door-go .icon { width: 16px; height: 16px; }
+
+  .sec { padding-top: var(--s6); }
+  .sec-head { margin-bottom: var(--s2); align-items: center; flex-wrap: nowrap; }
+  .sec h2, .cards-copy h2 { font-size: 34px; }
+  .sec-head h2 { white-space: nowrap; font-size: 30px; }
+  .sec-head { gap: 12px; }
+  .more { font-size: 15px; gap: 6px; }
+  .row {
+    display: flex; overflow-x: auto; gap: 12px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  .row::-webkit-scrollbar { display: none; }
+  .item { flex: 0 0 40%; scroll-snap-align: start; }
+  .item .nm { font-size: 15px; margin-top: 0; }
+
+  .more-doors { gap: 8px; }
+  .set { aspect-ratio: 1 / 1; }
+  .cards { margin-top: var(--s6); padding-block: var(--s5); }
+  .cards-body { grid-template-columns: 1fr; gap: var(--s4); }
+  .card-img { order: -1; width: 100%; justify-self: start; }
+  .cards-copy p { font-size: 16px; margin-top: 12px; }
+  .cards-copy .btn { width: 100%; min-height: 50px; margin-top: var(--s3); font-size: 18px; }
+
+  .cleared { padding-top: var(--s4); gap: var(--s2); }
+  .ten { margin-top: var(--s6); padding-block: var(--s5); --ten: 102vw; --ten-w: 15.4vw; }
+  .ten-title { flex-direction: column; align-items: flex-start; gap: var(--s2); }
+  .ten-words { gap: 4px; }
+  .ten-foot { grid-template-columns: 1fr; margin-top: var(--s4); gap: var(--s3); }
+  .ten-foot p { font-size: 16px; }
+  .ten-foot .btn { width: 100%; min-height: 50px; font-size: 18px; }
+  .ten:has(.ten-award) { --ten: 102vw; --ten-w: 15.4vw; padding-bottom: 0; }
+  .ten:has(.ten-award) .ten-foot .btn { justify-self: stretch; }
+  .ten[data-award] .ten-award { position: relative; inset: auto; margin: var(--s5) auto 0; }
+  .ten[data-award="night"] .ten-award { width: 150px; }
+  .ten[data-award="plinth"] .ten-award { width: min(62vw, 240px); padding-bottom: 72px; }
+  .ten[data-award="plinth"] .ten-award.is-3d { width: min(66vw, 260px); }
+  .ten[data-award="plinth"] .ten-award::before { height: 72px; }
+  .ten[data-award="plinth"] .ten-award::after { bottom: 72px; }
+  .ten[data-award="crystal"] { --ten: 102vw; }
+  .ten[data-award="crystal"] .wrap { padding-right: var(--gutter); }
+  .ten[data-award="crystal"] .ten-award { width: 100%; height: 440px; }
+  .cleared p { font-size: 15px; }
+  .cleared ul { width: 100%; justify-content: space-between; gap: var(--s2); }
+  .cleared .lg-wide { height: 16px; }
+  .cleared .lg-high { height: 24px; }
+  .ace { font-size: 20px; }
+  .regions-link { font-size: 15px; margin-top: var(--s1); }
+
+  .site-footer { padding-block: var(--s5) var(--s4); }
+  .site-footer .logo img { height: 26px; }
+  .site-footer .account { text-align: left; }
+  .foot-nav ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .foot-nav a { font-size: 15px; }
+  .built { margin-top: var(--s3); flex-direction: column; }
+  .built p { font-size: 15px; }
+  .tagline { font-size: 22px !important; letter-spacing: .01em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the store</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h11.1L21 7.5H6.4"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17.5" cy="19.5" r="1.3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="site-header on-dark" id="header">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="#" aria-label="Guardian Fleet Services company store, home">
+        <img src="assets/logo/guardian-wide-on-dark.png" alt="Guardian Fleet Services" width="1600" height="220">
+      </a>
+      <form class="search" role="search" action="#" id="search">
+        <div class="field">
+          <label for="q"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search</label>
+          <input id="q" name="q" type="search" autocomplete="off" aria-controls="search-panel" aria-expanded="false">
+        </div>
+      </form>
+      <div class="util">
+        <a href="../index.html#signin" data-demo-step="signin"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Account</a>
+        <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Cart (0)</a>
+      </div>
+    </div>
+    <nav class="primary" aria-label="Shop">
+      <ul>
+        <li><a href="../index.html#garment" data-demo-step="garment">Women</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Men</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Headwear</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Outerwear</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Bags</a></li>
+        <li><a href="../index.html#cards" data-demo-step="cards">Print &amp; Promo</a></li>
+        <li><a href="../index.html#cards" data-demo-step="cards">Business Cards</a></li>
+        <li><a href="../index.html#regions" data-demo-step="regions">Companies</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="panel" id="search-panel" hidden>
+    <div class="wrap panel-grid">
+      <div class="words">
+        <h2 id="words-title">Suggestions</h2>
+        <ul aria-labelledby="words-title">
+          <li><a href="../index.html#garment" data-demo-step="garment">Polos</a></li>
+          <li><a href="../index.html#garment" data-demo-step="garment">Hoodies</a></li>
+          <li><a href="../index.html#garment" data-demo-step="garment">Beanies</a></li>
+          <li><a href="../index.html#cards" data-demo-step="cards">Business cards</a></li>
+          <li><a href="../index.html#cards" data-demo-step="cards">Pens</a></li>
+        </ul>
+      </div>
+      <div class="rows">
+        <h2 id="rows-title">Products</h2>
+        <ul aria-labelledby="rows-title" id="rows"></ul>
+        <a class="btn btn-light all" href="../index.html#garment" data-demo-step="garment">See all apparel<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="top on-dark">
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-photo" src="assets/photos/fleet-lineup.webp" width="2560" height="1796" fetchpriority="high"
+         alt="Guardian heavy wreckers and a rotator lined up on fresh asphalt under a blue sky">
+    <div class="hero-body wrap">
+      <h1 id="hero-title"><span class="l">Welcome to the new</span> <span class="l">Guardian store.</span></h1>
+      <div class="hero-foot">
+        <div class="actions" id="hero-actions">
+          <a class="btn btn-primary" href="../index.html#garment" data-demo-step="garment">Shop apparel</a>
+          <a class="btn btn-outline" href="../index.html#cards" data-demo-step="cards">Order business cards</a>
+        </div>
+        <p class="account"><span class="k">Ordering for</span> <span class="v"><span class="mark" aria-hidden="true"></span>Ace Wrecker · Florida–Georgia</span></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main id="main">
+
+  <div class="wrap">
+    <div class="people">
+      <a class="door" href="../index.html#garment" data-demo-step="garment">
+        <span class="door-pic pic-women"><img src="assets/photos/people-woman-black-polo.webp" alt="" width="2404" height="1680" loading="lazy"></span>
+        <span class="door-name"><span class="door-word hl">Women</span></span>
+      </a>
+      <a class="door" href="../index.html#garment" data-demo-step="garment">
+        <span class="door-pic pic-men"><img src="assets/photos/people-man-red-hoodie.webp" alt="" width="1347" height="941" loading="lazy"></span>
+        <span class="door-name"><span class="door-word hl">Men</span></span>
+      </a>
+    </div>
+  </div>
+
+  <section class="sec" aria-labelledby="winter-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="winter-title">New for winter</h2><a class="more hl" href="../index.html#garment" data-demo-step="garment">Shop outerwear<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <ul class="row">
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/jacket-gray.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Fleece Jacket</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/hoodie-gray.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Pullover Hoodie</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/fleece-quarter-zip-red.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Fleece Quarter&#8209;Zip</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/beanie-black.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Knit Beanie</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/beanie-pom-black.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Pom Beanie</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ten on-dark" id="ten" aria-labelledby="ten-title" data-award="plinth">
+    <div class="wrap">
+      <h2 class="ten-title" id="ten-title"><span class="ten-num">10</span><span class="ten-words"><span>Years of</span><span>Guardian</span><span class="ten-yrs">2017 to <span class="ten-count">2027</span></span></span></h2>
+      <div class="ten-foot">
+        <div>
+          <p>Guardian Fleet Services was formed in 2017, when Kauff's Transportation and Crockett's Towing joined. Today its companies work in three regions: Florida&#8209;Georgia, the Ohio River Valley and Texas.</p>
+        </div>
+        <a class="btn btn-light" href="../index.html#garment" data-demo-step="garment">Shop apparel today<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+    <figure class="ten-award">
+      <img class="ten-award-img" src="assets/photos/award-apex.webp" alt="A Guardian ten-year award: the logo, 10 Years and 2017 to 2027 on a black glass spire" width="594" height="1308" loading="lazy">
+      <img class="ten-award-mirror" src="assets/photos/award-apex.webp" alt="" width="594" height="1308" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="sec" aria-labelledby="gear-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="gear-title">New gear</h2><a class="more hl" href="../index.html#garment" data-demo-step="garment">Shop gear<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <ul class="row">
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/tote-guardian.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Tote Bag</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/straw-hat.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Straw Hat</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/sticky-notes.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Sticky Notes</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/sanitizer-pair.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Hand Sanitizer</span></a></li>
+        <li class="item"><a href="../index.html#garment" data-demo-step="garment"><img src="assets/products/keychain-truck.webp" alt="" width="530" height="689" loading="lazy"><span class="nm hl">Truck Keychain</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" aria-label="More of the store">
+    <div class="wrap">
+      <div class="more-doors">
+        <a class="door" href="../index.html#garment" data-demo-step="garment">
+          <span class="door-pic set">
+            <img src="assets/products/beanie-red.webp" alt="" width="530" height="689" loading="lazy">
+            <img class="lead" src="assets/products/jacket-gray.webp" alt="" width="530" height="689" loading="lazy">
+            <img src="assets/products/vest-red.webp" alt="" width="530" height="689" loading="lazy">
+          </span>
+          <span class="door-name"><span class="door-word hl">Headwear &amp; Outerwear</span></span>
+        </a>
+        <a class="door" href="../index.html#garment" data-demo-step="garment">
+          <span class="door-pic set">
+            <img src="assets/products/koozie.webp" alt="" width="530" height="689" loading="lazy">
+            <img class="lead" src="assets/products/drawstring-bag.webp" alt="" width="530" height="689" loading="lazy">
+            <img src="assets/products/tote-guardian.webp" alt="" width="530" height="689" loading="lazy">
+          </span>
+          <span class="door-name"><span class="door-word hl">Bags &amp; Gear</span></span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="cards on-dark" id="cards" aria-labelledby="cards-title">
+    <div class="wrap cards-body">
+      <div class="cards-copy">
+        <h2 id="cards-title">Business cards with a live proof.</h2>
+        <a class="btn btn-primary" href="../index.html#cards" data-demo-step="cards">Start a card</a>
+      </div>
+      <svg class="card-img" viewBox="0 0 252 144" role="img" aria-label="Business card front: Jordan Avery, Terminal Manager, 4701 East Ave, West Palm Beach, FL 33407, javery@guardianofthehighways.com, P: (561) 555-0100, www.guardianfleetservice.com"><rect width="252" height="144" fill="#FFFFFF"/><image href="../02%20-%20Business%20card%20editor/assets/logo-stacked.png" x="9.400" y="4.926" width="92.394" height="65.995" preserveAspectRatio="none"/><text class="t-name" text-anchor="middle"><tspan x="178.2" y="35.80" font-size="10.999">Jordan Avery</tspan></text><text class="t-title" text-anchor="middle"><tspan x="178.2" y="49.00" font-size="11.007">Terminal Manager</tspan></text><text class="t-contact" text-anchor="middle"><tspan x="126" y="81.20" font-size="9.764">4701 East Ave • West Palm Beach, FL 33407</tspan></text><text class="t-contact" text-anchor="middle"><tspan x="126" y="92.90" font-size="9.764">javery@guardianofthehighways.com</tspan></text><text class="t-contact" text-anchor="middle"><tspan x="126" y="104.60" font-size="9.764">P: (561) 555-0100</tspan></text><text class="t-contact" text-anchor="middle"><tspan x="126" y="116.30" font-size="9.764">www.guardianfleetservice.com</tspan></text><image href="../02%20-%20Business%20card%20editor/assets/tagline.png" x="17.500" y="124.056" width="214.800" height="8.970" preserveAspectRatio="none"/></svg>
+    </div>
+  </section>
+
+  <div class="wrap">
+      <div class="cleared">
+        <p>These are the only logos this account can order.</p>
+        <ul aria-label="Logos this account can order">
+          <li><img class="lg-wide" src="assets/logo/guardian-wide-on-light.png" alt="Guardian Fleet Services" width="1600" height="220"></li>
+          <li><img class="lg-high" src="assets/logo/guardian-of-the-highways-black.png" alt="Guardian of the Highways" width="1600" height="333"></li>
+          <li><span class="ace">Ace Wrecker</span></li>
+        </ul>
+      </div>
+      <a class="regions-link" href="../index.html#regions" data-demo-step="regions">See every Guardian company by region</a>
+  </div>
+
+</main>
+
+<footer class="site-footer on-dark">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="logo" href="#" aria-label="Guardian Fleet Services company store, home">
+        <img src="assets/logo/guardian-wide-on-dark.png" alt="Guardian Fleet Services" width="1600" height="220" loading="lazy">
+      </a>
+      <p class="account"><span class="k">Ordering for</span> <span class="v"><span class="mark" aria-hidden="true"></span>Ace Wrecker · Florida–Georgia</span></p>
+    </div>
+    <nav class="foot-nav" aria-label="Shop, footer">
+      <ul>
+        <li><a href="../index.html#garment" data-demo-step="garment">Women</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Men</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Headwear</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Outerwear</a></li>
+        <li><a href="../index.html#garment" data-demo-step="garment">Bags</a></li>
+        <li><a href="../index.html#cards" data-demo-step="cards">Print &amp; Promo</a></li>
+        <li><a href="../index.html#cards" data-demo-step="cards">Business Cards</a></li>
+      </ul>
+    </nav>
+    <div class="built">
+      <p>Built and decorated by Fully Promoted Vero Beach for Guardian Fleet Services.</p>
+      <p class="tagline">Towing • Recovery • Transportation</p>
+    </div>
+  </div>
+</footer>
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.js" } }</script>
+<script type="module" src="assets/award-3d.js"></script>
+<script>
+// The ten-year award: ?award=plinth (default, rendered in 3D by assets/award-3d.js) | night | crystal picks the setting and the award photo.
+(function () {
+  var ten = document.getElementById('ten'), fig = ten && ten.querySelector('.ten-award');
+  if (!fig) return;
+  var photos = { night: ['award-wave.webp', 520, 1302], plinth: ['award-apex.webp', 594, 1308], crystal: ['award-crystal.webp', 900, 1460] };
+  var key = new URLSearchParams(location.search).get('award');
+  if (!photos[key]) return;
+  ten.dataset.award = key;
+  fig.querySelectorAll('img').forEach(function (img) {
+    img.src = 'assets/photos/' + photos[key][0]; img.width = photos[key][1]; img.height = photos[key][2];
+  });
+})();
+
+// The first screen is a slot. ?front=welcome (default), ?front=anniversary or ?front=store picks what it says.
+// The photo, type and buttons stay the same; only the words and the button targets change.
+(function () {
+  var fronts = {
+    anniversary: {
+      title: '<span class="a-num">10</span><span class="a-words"><span class="l">Years of <br class="a-br">Guardian.</span> <span class="l">2017 to 2027.</span></span>',
+      actions: '<a class="btn btn-primary" href="#ten">See the 10 years</a>' +
+               '<a class="btn btn-outline" href="../index.html#garment" data-demo-step="garment">Shop apparel</a>'
+    },
+    store: {
+      h1: ['Guardian', 'Company Store.']
+    }
+  };
+  var f = fronts[new URLSearchParams(location.search).get('front')];
+  if (f) {
+    document.querySelector('.hero').setAttribute('data-front', new URLSearchParams(location.search).get('front'));
+    if (f.title) document.getElementById('hero-title').innerHTML = f.title;
+    else { var ls = document.querySelectorAll('#hero-title .l'); ls[0].innerHTML = f.h1[0]; ls[1].innerHTML = f.h1[1]; }
+    if (f.actions) document.getElementById('hero-actions').innerHTML = f.actions;
+  }
+  // Measure the words under the road so the photo's road line sits just above them in every state.
+  var hero = document.querySelector('.hero'), body = hero.querySelector('.hero-body');
+  function fit() {
+    var cs = getComputedStyle(body);
+    var c = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    hero.style.setProperty('--content', c + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(body);
+  if (document.fonts) document.fonts.ready.then(fit);
+})();
+
+// Ten years: the 10 rises out of its own baseline and the year counts 2017 to 2027, once, slow in and slow out.
+// Without motion (or without this script) the band is simply finished.
+(function () {
+  var ten = document.getElementById('ten');
+  if (!ten.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var EASE = 'cubic-bezier(.65, 0, .35, 1)', MS = 900;
+  function inOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function rise(el) {
+    el.animate([{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(14%)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }],
+      { duration: MS, easing: EASE });
+  }
+  function count(el, from, to) {
+    var t0 = performance.now();
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / MS);
+      el.textContent = Math.round(from + (to - from) * inOut(p));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  // The anniversary first screen: the 10 arrives once on load.
+  var heroNum = document.querySelector('.hero .a-num');
+  if (heroNum) rise(heroNum);
+  // The band: armed only once the visitor scrolls while it is still below the fold, so it is never seen
+  // jumping, and a page that is never scrolled (a full-page capture, a print, a screen reader) keeps the
+  // finished 10 and the real 2027. The year shows 2017 only from the moment the count starts.
+  if (!window.IntersectionObserver || ten.getBoundingClientRect().top < innerHeight) return;
+  var num = ten.querySelector('.ten-num'), yr = ten.querySelector('.ten-count');
+  var io = new IntersectionObserver(function (es) {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    ten.classList.remove('ten-armed');
+    rise(num); count(yr, 2017, 2027);
+  }, { threshold: .35 });
+  addEventListener('scroll', function () {
+    if (ten.getBoundingClientRect().top < innerHeight) return;
+    ten.classList.add('ten-armed');
+    io.observe(ten);
+  }, { once: true, passive: true });
+  addEventListener('beforeprint', function () { io.disconnect(); ten.classList.remove('ten-armed'); });
+})();
+
+// Search: focusing the field opens the panel; typing narrows the product rows.
+// It closes on Escape, on a click outside, and when something in it is chosen.
+(function () {
+  var P = 'assets/products/';
+  var items = [
+    ["Women's Performance Polo", 'Women', 'polo-womens-black.webp', 'polo polos women shirt'],
+    ['Pullover Hoodie', 'Outerwear', 'hoodie-gray.webp', 'hoodie hoodies sweatshirt'],
+    ['Knit Beanie', 'Headwear', 'beanie-black.webp', 'beanie beanies hat'],
+    ['Fleece Jacket', 'Outerwear', 'jacket-gray.webp', 'jacket fleece coat'],
+    ["Men's Performance Polo", 'Men', 'polo-mens-red.webp', 'polo polos men shirt'],
+    ['Pom Beanie', 'Headwear', 'beanie-pom-black.webp', 'beanie beanies hat pom'],
+    ['Fleece Quarter-Zip', 'Outerwear', 'fleece-quarter-zip-red.webp', 'fleece quarter zip pullover'],
+    ['Quarter-Zip Pullover', 'Men', 'quarter-zip-black.webp', 'quarter zip pullover'],
+    ['Work Shirt', 'Men', 'work-shirt-charcoal.webp', 'work shirt button'],
+    ["Women's Button Shirt", 'Women', 'shirt-womens-gray.webp', 'shirt button women'],
+    ['Zip Tote', 'Bags', 'tote-black.webp', 'tote bag bags'],
+    ['Click Pen', 'Print & Promo', 'pen-black.webp', 'pen pens'],
+    ['Notebook', 'Print & Promo', 'notebook-gray.webp', 'notebook journal']
+  ];
+  var header = document.getElementById('header');
+  var form = document.getElementById('search');
+  var input = document.getElementById('q');
+  var panel = document.getElementById('search-panel');
+  var rows = document.getElementById('rows');
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function render() {
+    var q = input.value.trim().toLowerCase();
+    var hits = items.filter(function (it) {
+      return !q || (it[0] + ' ' + it[1] + ' ' + it[3]).toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 4);
+    rows.innerHTML = hits.length ? hits.map(function (it) {
+      return '<li><a href="../index.html#garment" data-demo-step="garment"><img src="' + P + it[2] + '" alt="" width="60" height="60">' +
+        '<span class="nm hl">' + esc(it[0]) + '</span><span class="kd">' + esc(it[1]) + '</span>' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>';
+    }).join('') : '<li class="none">Nothing matches “' + esc(input.value.trim()) + '” yet. Try a word on the left.</li>';
+  }
+  function open() {
+    if (!panel.hidden) return;
+    render();
+    panel.hidden = false;
+    header.classList.add('is-open');
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function close(refocus) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    header.classList.remove('is-open');
+    input.setAttribute('aria-expanded', 'false');
+    if (refocus) input.focus();
+  }
+  input.addEventListener('focus', open);
+  input.addEventListener('click', open);
+  input.addEventListener('input', function () { open(); render(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var first = rows.querySelector('a');
+    if (first) first.click();
+  });
+  header.addEventListener('keydown', function (e) {
+    if (panel.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+    if (e.key === 'ArrowDown' && e.target === input) {
+      e.preventDefault();
+      var first = panel.querySelector('.rows a, .words a');
+      if (first) first.focus();
+    }
+  });
+  panel.addEventListener('click', function (e) { if (e.target.closest('a')) close(false); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!panel.hidden && !panel.contains(e.target) && !form.contains(e.target)) close(false);
+  });
+  header.addEventListener('focusout', function (e) {
+    var to = e.relatedTarget;
+    if (to && !panel.contains(to) && !form.contains(to)) close(false);
+  });
+})();
+</script>
+<script src="../demo-links.js"></script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian companies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="store.css">
+<style>
+  /* ---------- "Open map": one big unframed map on the page ground, the companies as type beside it ---------- */
+  @media (min-width: 761px) {
+    :root { --t-body: 16px; --t-small: 15px; --ctl-h: 48px; }
+  }
+  main { overflow-x: clip; }
+  /* Motion: the map eases in and out over --move (650ms going in, 480ms back, set by the script);
+     colours and names ride the same move; company names rise in on a strong ease-out while it settles. */
+  :root { --ease-move: cubic-bezier(.65, 0, .35, 1); --ease-rise: cubic-bezier(.23, 1, .32, 1); }
+  @property --fade { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+  .stage {
+    --bleed: calc(var(--gutter) + max(0px, (100vw - var(--maxw) - 2 * var(--gutter)) / 2));
+    display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr;
+    grid-template-areas: "head map" "panel map"; column-gap: var(--s5);
+  }
+  .head { grid-area: head; padding-top: var(--s4); }
+  .head h1 { font-size: clamp(36px, 1rem + 1.9vw, 52px); }
+  .how { margin-top: 10px; font-size: 18px; line-height: 1.45; color: var(--ink-2); max-width: 34ch; }
+
+  /* ---------- The map: no panel, no border; it runs to the right edge of the window ---------- */
+  .map {
+    grid-area: map; position: sticky; top: var(--s2); align-self: start;
+    height: clamp(420px, calc(100vh - 170px), 680px); margin: var(--s3) calc(-1 * var(--bleed)) 0 0;
+    overflow: hidden; touch-action: manipulation; --move: 650ms;
+  }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity var(--move) var(--ease-move), --fade var(--move) var(--ease-move); }
+  .map path { vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill var(--move) var(--ease-move); }
+  .map .n { fill: #E2E4E6; stroke: var(--ground); stroke-width: 1.5; }
+  .region { cursor: pointer; outline: none; }
+  .region path { fill: var(--tone); stroke: var(--ground); stroke-width: 1; }
+  .region[data-r="flga"] { --tone: #111214; }
+  .region[data-r="orv"] { --tone: #3F4347; }
+  .region[data-r="tx"] { --tone: #26292D; }
+  @media (hover: hover) { .region:hover path { fill: #5C6168; } }
+  .region:focus-visible path { stroke: var(--red-deep); stroke-width: 3; }
+  /* Something is chosen: everything that is not it steps back. */
+  .map.has-choice .n { fill: #E9EAEB; }
+  .map.has-choice .region { --tone: #C3C7CB; }
+  .map.has-choice .region[aria-pressed="true"] { --tone: var(--red); }
+  @media (hover: hover) { .map.has-choice .region:not([aria-pressed="true"]):hover path { fill: #9DA2A8; } }
+  /* Zoomed in, the states run past the box: fade every edge into the ground so no straight cut shows.
+     The fade grows and shrinks with the move, so the edge never cuts while the map travels. */
+  .map svg {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-composite: intersect;
+  }
+  .map.has-choice svg { --fade: 14%; }
+  .map.is-separate svg { opacity: .35; }
+  .map.is-separate .labels { opacity: 0; visibility: hidden; }
+
+  /* Region names: type straight on the map ground, no plates. */
+  .labels { transition: opacity var(--move) var(--ease-move); }
+  .label {
+    position: absolute; left: 0; top: 0; display: grid; gap: 2px; padding: 4px 6px; margin: -4px -6px;
+    color: var(--ink); cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .label b { font: 800 28px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; transition: font-size var(--move) var(--ease-move), color var(--move) var(--ease-move); }
+  .label span { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink-2); }
+  .label.c { text-align: center; }
+  .label.on b { font-size: 44px; color: var(--red-deep); }
+  .label.on span { font-size: 16px; color: var(--ink); }
+  .label.back b { color: var(--ink-2); }
+  .label.focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .label.out { visibility: hidden; }
+  @media (hover: hover) { .label:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
+
+  /* Headquarters is one place: a pin on the map that is also a button. */
+  .pin {
+    position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0 12px 0 0; border: 0; border-radius: var(--round); background: transparent;
+    color: var(--ink); cursor: pointer; white-space: nowrap;
+  }
+  .pin .dot { position: relative; width: 44px; height: 44px; flex: none; }
+  .pin .dot::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; translate: -50% -50%;
+    border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--ground);
+    transition: width var(--move) var(--ease-move), height var(--move) var(--ease-move), background-color var(--move) var(--ease-move);
+  }
+  .pin .txt { display: grid; text-align: left; margin-left: -12px; }
+  .pin b { font: 800 22px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; transition: font-size var(--move) var(--ease-move); }
+  .pin small { font-size: 14px; font-weight: 600; color: var(--ink-2); line-height: 1.3; }
+  @media (hover: hover) { .pin:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
+  .pin:focus-visible { outline-offset: 0; }
+  .pin[aria-pressed="true"] .dot::before { width: 24px; height: 24px; background: var(--red); }
+  .pin[aria-pressed="true"] b { font-size: 40px; color: var(--red-deep); }
+  .pin[aria-pressed="true"] small { font-size: 16px; color: var(--ink); }
+  .pin.back b { color: var(--ink-2); }
+  .pin.out, .map.is-separate .pin { visibility: hidden; }
+  .pin .short { display: none; }
+  /* A phone-width map has no room east of Florida: the pin reads HQ until it is chosen, and the Florida name wraps. */
+  .map.narrow .pin:not([aria-pressed="true"]) .long, .map.narrow .pin:not([aria-pressed="true"]) small { display: none; }
+  .map.narrow .pin:not([aria-pressed="true"]) .short { display: block; }
+  .map.narrow .label.flga:not(.on) { white-space: normal; }
+  .map.narrow .label.flga:not(.on) b { width: 4.2em; }
+  .map.narrow .n.far { display: none; }
+
+  /* Separate companies are not a region: the map steps back and their names take the stage. */
+  .solo { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 4px; padding: var(--s4) var(--s5); }
+  .solo[hidden] { display: none; }
+  .solo button {
+    min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
+    font: 900 clamp(40px, 1rem + 3.4vw, 76px)/.98 var(--display); text-transform: uppercase; letter-spacing: .005em;
+    animation: rise 350ms var(--ease-rise) 170ms both;
+  }
+  .solo button:nth-child(2) { animation-delay: 200ms; }
+  .solo button:nth-child(3) { animation-delay: 230ms; }
+  .solo button:nth-child(4) { animation-delay: 260ms; }
+  @media (hover: hover) { .solo button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; } }
+  .solo button[aria-pressed="true"] { color: var(--red-deep); }
+
+  /* ---------- The type column ---------- */
+  .panel-col { grid-area: panel; min-width: 0; padding-top: var(--s4); }
+  .panel-col h2 { font-size: clamp(40px, 1rem + 2.4vw, 60px); font-weight: 900; }
+  .panel-col h2:focus { outline: none; }
+  /* Arriving with the map: the heading first, then the names, all landed by the time the map settles. */
+  .enter, .back-link { animation: rise 350ms var(--ease-rise) 150ms both; }
+  .choose.enter { animation-duration: 330ms; }
+  .detail.enter { animation: rise 300ms var(--ease-rise) both; }
+  .settled .enter:not(.detail), .settled .back-link, .settled .co { animation: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  /* Leaving: what was there fades out quickly (150ms) in the same place while the new names wait their turn. */
+  .ghost { pointer-events: none; }
+  .ghost, .ghost * { animation: none !important; }
+
+  .choose { list-style: none; margin: 0; padding: 0; }
+  .choose li + li.split { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+  .pick {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0;
+    border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
+  }
+  .pick .nm { font-size: 21px; font-weight: 700; line-height: 1.25; }
+  .pick .ct { font-size: 15px; color: var(--ink-2); }
+  .pick .icon { margin-left: auto; transition: transform 150ms ease-out; }
+  @media (hover: hover) { .pick:hover .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .pick:hover .icon { transform: translateX(4px); } }
+  .pick:focus-visible { outline-offset: 2px; }
+
+  .back-link { margin-bottom: 6px; }
+  .meta-line { margin-top: 12px; font-size: 18px; line-height: 1.45; color: var(--ink-2); max-width: 36ch; }
+  .cos { list-style: none; margin: var(--s3) 0 0; padding: 0; }
+  .co {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: 100%; min-height: 48px; padding: 8px 0;
+    border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
+    font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em;
+    animation: rise 350ms var(--ease-rise) 170ms both;
+  }
+  .co .sub { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+  @media (hover: hover) { .co:hover .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
+  .co[aria-expanded="true"] .nm { color: var(--red-deep); }
+  .cos li:nth-child(2) .co { animation-delay: 200ms; } .cos li:nth-child(3) .co { animation-delay: 230ms; }
+  .cos li:nth-child(4) .co { animation-delay: 260ms; } .cos li:nth-child(5) .co { animation-delay: 290ms; }
+  .cos li:nth-child(n+6) .co { animation-delay: 300ms; }
+
+  /* A chosen company: what it is cleared to wear, straight on the ground. */
+  .detail { padding: 8px 0 var(--s4); }
+  .detail .now { font-weight: 700; }
+  .detail .rule-text { margin-top: 4px; color: var(--ink-2); }
+  .marks { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); align-items: center; gap: var(--s3) var(--s5); }
+  .marks li { display: flex; align-items: center; min-height: 56px; }
+  .marks img { height: 30px; width: auto; }
+  .marks .tall img { height: 56px; }
+  .own { grid-column: 1 / -1; display: grid !important; gap: 2px; min-height: 0 !important; }
+  .own b { font: italic 800 26px/1 var(--sans); text-transform: uppercase; letter-spacing: -.01em; }
+  .own span { font-size: 14px; color: var(--ink-2); }
+  .detail .stop-line { margin-top: var(--s3); font-weight: 700; color: var(--red-deep); }
+  .detail .btn { margin-top: var(--s3); min-height: 48px; padding: 0 24px; font-size: 16px; }
+
+  /* ---------- 761 to 1100: title, then the map edge to edge, then the list ---------- */
+  @media (max-width: 1100px) {
+    .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "map" "panel"; }
+    .head { padding-top: var(--s3); }
+    .how { max-width: none; }
+    .map { position: relative; top: 0; height: clamp(280px, min(60vw, 100vh - 320px), 520px); margin: var(--s2) calc(-1 * var(--gutter)) 0; }
+    .panel-col { padding-top: var(--s3); max-width: 640px; }
+    .label b { font-size: 24px; }
+    .label.on b { font-size: 36px; }
+    .pin b { font-size: 20px; }
+    .pin[aria-pressed="true"] b { font-size: 32px; }
+    .solo { padding: var(--s3) var(--gutter); }
+    .solo button { font-size: clamp(36px, 5.2vw, 52px); }
+  }
+  /* The shared nav is wider than an 800px pane: let it scroll inside itself so the page never scrolls sideways. */
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .store-bar { padding-right: 0; }
+    .store-nav { flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; padding-right: var(--gutter); }
+    .store-nav::-webkit-scrollbar { display: none; }
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 760px) {
+    .head { padding-top: var(--s2); }
+    .head h1 { font-size: 40px; }
+    .how { font-size: 17px; }
+    .map { height: min(92vw, 360px); }
+    .label b { font-size: 20px; }
+    .label.on b { font-size: 28px; }
+    .label span { font-size: 14px; }
+    .label.on span { font-size: 15px; }
+    .pin b { font-size: 18px; }
+    .pin[aria-pressed="true"] b { font-size: 26px; }
+    .pin[aria-pressed="true"] small { font-size: 14px; }
+    .pin .dot::before { width: 14px; height: 14px; }
+    .pin[aria-pressed="true"] .dot::before { width: 20px; height: 20px; }
+    .solo { gap: 2px; padding: var(--s2) var(--gutter); }
+    .solo button { font-size: min(34px, 8.6vw); }
+    .panel-col { padding-top: var(--s2); }
+    .panel-col h2 { font-size: 40px; }
+    .meta-line { font-size: 17px; }
+    .co { font-size: 20px; }
+    .pick .nm { font-size: 19px; }
+    .marks { gap: var(--s2) var(--s4); }
+    .marks img { height: 26px; }
+    .marks .tall img { height: 48px; }
+    .own b { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the store</a>
+<header class="store-header">
+  <div class="store-top">
+    <a class="store-logo" href="../index.html#home" data-demo-step="home"><img src="assets/guardian-wide-on-dark.png" alt="Guardian Fleet Services store home" width="1600" height="220"></a>
+    <form class="store-search" role="search" onsubmit="return false">
+      <label for="store-q"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search<span class="visually-hidden"> the store</span></label>
+      <input id="store-q" type="search" autocomplete="off">
+      <button type="submit">Go<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <div class="store-account">
+      <a href="../index.html#signin" data-demo-step="signin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Account</a>
+      <a href="#cart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h11.1L21 7.5H6.4"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17.5" cy="19.5" r="1.3"/></svg><span>Cart (<span id="cart-count">0</span>)</span></a>
+    </div>
+  </div>
+  <div class="store-bar">
+    <nav class="store-nav" aria-label="Store">
+      <a href="../index.html#garment" data-demo-step="garment">Women</a>
+      <a href="../index.html#garment" data-demo-step="garment">Men</a>
+      <a href="../index.html#garment" data-demo-step="garment">Headwear</a>
+      <a href="../index.html#garment" data-demo-step="garment">Outerwear</a>
+      <a href="../index.html#garment" data-demo-step="garment">Bags</a>
+      <a href="../index.html#cards" data-demo-step="cards">Print &amp; Promo</a>
+      <a href="../index.html#cards" data-demo-step="cards">Business Cards</a>
+      <a href="../index.html#regions" data-demo-step="regions" aria-current="page">Companies</a>
+    </nav>
+    <p class="store-for">Ordering for <strong id="ordering-for">Ace Wrecker</strong> · <span id="ordering-region">Florida–Georgia</span></p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap stage">
+    <div class="head">
+      <h1 class="title">Guardian companies</h1>
+    </div>
+    <div class="map" id="map">
+      <svg id="map-svg" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map of Guardian's three towing regions and headquarters"></svg>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <button type="button" class="pin" id="pin" aria-pressed="false" aria-label="Headquarters, West Palm Beach"><span class="dot" aria-hidden="true"></span><span class="txt"><b class="long">Headquarters</b><b class="short" aria-hidden="true">HQ</b><small>West Palm Beach</small></span></button>
+      <div class="solo" id="solo" hidden></div>
+    </div>
+    <section class="panel-col" id="panel" aria-labelledby="panel-title"></section>
+  </div>
+  <p class="visually-hidden" id="status" role="status"></p>
+</main>
+
+<footer class="store-footer">
+  <img src="assets/guardian-wide-on-dark.png" alt="Guardian Fleet Services" width="1600" height="220">
+  <p class="foot-tagline">Towing • Recovery • Transportation</p>
+  <p class="foot-built">Built and decorated by Fully Promoted Vero Beach for Guardian Fleet Services.</p>
+</footer>
+
+<script src="assets/service-map.js"></script>
+<script>
+// Deep links: ?region=flga|orv|tx|hq|separate opens that choice · ?company=Ace%20Wrecker also opens its company.
+const GROUPS = {
+  flga: { name: 'Florida–Georgia', kind: 'towing', companies: ['A Superior', 'Ace Wrecker', 'Alligator', "Crockett's", 'Emerald', "Howard's", "Kauff's", "Mosby's", 'Professional', "Sapp's"] },
+  orv: { name: 'Ohio River Valley', kind: 'towing', companies: ["Chub's", "Dad's Towing", 'Parker', 'Roberts Heavy Duty', 'Suburban', 'Talon', 'West Nashville'] },
+  tx: { name: 'Texas', kind: 'towing', companies: ['B&W', 'Euless B&B', 'Isaacs Wrecker', 'Pro-Tow', 'Texas Auto Carriers'] },
+  hq: { name: 'Headquarters', kind: 'hq', companies: ['Guardian Fleet Services'] },
+  separate: { name: 'Separate companies', kind: 'separate', companies: ['American & Import', 'American Recycling', 'Iron Cat Hydraulics', 'Iron Cat Parts & Service'] },
+};
+const MARKS = [
+  { name: 'Guardian Fleet Services', src: 'assets/guardian-stacked-on-light.png', w: 1600, h: 1143, tall: true },
+  { name: 'Guardian wide', src: 'assets/guardian-wide-on-light.png', w: 1600, h: 220 },
+  { name: 'Guardian of the Highways', src: 'assets/guardian-of-the-highways-black.png', w: 1600, h: 333 },
+  { name: 'Guardian shield', src: 'assets/guardian-icon-on-light.png', w: 1600, h: 849, tall: true },
+];
+const YOURS = 'Ace Wrecker';
+const TOWING = ['flga', 'orv', 'tx'];
+const ORDER = ['flga', 'orv', 'tx', 'hq', 'separate'];
+// Label places in map units, and which corner of the label sits there ([0,0] top left, [.5,1] bottom centre).
+const LABEL = { tx: { at: [498, 520], align: [0, 0] }, orv: { at: [672, 194], align: [.5, 1] }, flga: { at: [786, 424], align: [0, 0], narrowAt: [792, 404] } };
+const HQ_AT = [806, 546]; // West Palm Beach (01-Meeting-Summary: "Guardian HQ (West Palm Beach)")
+const ICON = {
+  go: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  back: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>',
+};
+
+const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const plural = n => n === 1 ? '1 company' : n + ' companies';
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const both = list => list.length < 3 ? list.join(' and ') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const mapBox = document.getElementById('map');
+const svg = document.getElementById('map-svg');
+const labelsEl = document.getElementById('labels');
+const pin = document.getElementById('pin');
+const solo = document.getElementById('solo');
+const panel = document.getElementById('panel');
+const statusEl = document.getElementById('status');
+const M = window.GFS_MAP;
+
+let state = { region: null, company: null };
+
+/* ---------- Map ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+const shapes = {}, labels = {};
+const DEFAULT_BOX = [236, 128, 722, 462];
+const NARROW_BOX = [284, 140, 716, 448]; // a phone-width map: less of the west, more room east of Florida for its names
+const isNarrow = () => mapBox.clientWidth < 600;
+
+if (M && M.states && M.regions) {
+  const neighbours = svgEl('g', { 'aria-hidden': 'true' });
+  // Only the neighbours around the three regions, drawn whole, so the map ends on real borders instead of a cropped edge.
+  const bbox = d => { const n = d.match(/-?\d+\.?\d*/g).map(Number), xs = [], ys = []; for (let i = 0; i < n.length; i += 2) { xs.push(n[i]); ys.push(n[i + 1]); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  M.states.filter(s => { if (s.region) return false; const b = bbox(s.d); return b[1] >= 180 && b[0] >= 240 && b[2] <= 870; })
+    .forEach(s => neighbours.append(svgEl('path', { d: s.d, class: bbox(s.d)[0] < 284 ? 'n far' : 'n' })));
+  svg.append(neighbours);
+  TOWING.forEach(r => {
+    const group = GROUPS[r];
+    const states = M.states.filter(s => s.region === r).map(s => s.name);
+    group.states = states;
+    const node = svgEl('g', { class: 'region', 'data-r': r, role: 'button', tabindex: '0', 'aria-pressed': 'false',
+      'aria-label': group.name + ', ' + plural(group.companies.length) + ', ' + both(states) });
+    M.states.filter(s => s.region === r).forEach(s => node.append(svgEl('path', { d: s.d })));
+    node.addEventListener('click', () => pick(state.region === r ? null : r));
+    node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(r, true); } });
+    node.addEventListener('focus', () => labels[r].classList.toggle('focus', node.matches(':focus-visible')));
+    node.addEventListener('blur', () => labels[r].classList.remove('focus'));
+    svg.append(node);
+    shapes[r] = node;
+
+    const label = el('div', { className: 'label ' + r + (LABEL[r].align[0] === .5 ? ' c' : '') }, [el('b', { textContent: group.name }), el('span', { textContent: plural(group.companies.length) })]);
+    label.addEventListener('click', () => pick(state.region === r ? null : r));
+    labelsEl.append(label);
+    labels[r] = label;
+  });
+  pin.addEventListener('click', () => pick(state.region === 'hq' ? null : 'hq'));
+} else {
+  mapBox.hidden = true;
+}
+
+function targetBox() {
+  const W = mapBox.clientWidth || 1, H = mapBox.clientHeight || 1, aspect = W / H;
+  let [x, y, w, h] = isNarrow() ? NARROW_BOX : DEFAULT_BOX;
+  const focus = TOWING.includes(state.region) ? M.regions[state.region].box
+    : state.region === 'hq' ? M.regions.flga.box.slice(0, 2).map((v, i) => v + [0, 60][i]).concat([161, 169]) : null;
+  if (focus) {
+    // A gentle move: frame the choice with plenty of its neighbours still in view.
+    const pad = Math.max(focus[2], focus[3]) * 0.5;
+    [x, y, w, h] = [focus[0] - pad, focus[1] - pad, focus[2] + 2 * pad, focus[3] + 2 * pad];
+    if (state.region === 'flga' || state.region === 'hq') w += 90; // room for the name in the Atlantic
+  }
+  if (w / h < aspect) { const nw = h * aspect; x -= (nw - w) / 2; w = nw; }
+  else { const nh = w / aspect; y -= (nh - h) / 2; h = nh; }
+  return [x, y, w, h];
+}
+
+let vb = null, raf = 0;
+function place(node, at, align, W, H, box, s, centre) {
+  const px = (at[0] - box[0]) * s, py = (at[1] - box[1]) * s;
+  const w = node.offsetWidth, h = node.offsetHeight, m = 8;
+  const inView = (x, y) => x >= box[0] && x <= box[0] + box[2] && y >= box[1] && y <= box[1] + box[3];
+  node.classList.toggle('out', px < 0 || px > W || py < 0 || py > H || (!!centre && !inView(centre[0], centre[1])));
+  const left = Math.min(Math.max(px - w * align[0], m), W - w - m);
+  const top = Math.min(Math.max(py - h * align[1], m), H - h - m);
+  node.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+}
+function setView(box) {
+  vb = box;
+  svg.setAttribute('viewBox', box.map(v => v.toFixed(2)).join(' '));
+  const W = mapBox.clientWidth, H = mapBox.clientHeight, s = W / box[2];
+  const narrow = W < 600;
+  mapBox.classList.toggle('narrow', narrow);
+  TOWING.forEach(r => labels[r] && place(labels[r], (narrow && LABEL[r].narrowAt) || LABEL[r].at, LABEL[r].align, W, H, box, s, [M.regions[r].cx, M.regions[r].cy]));
+  // The pin's dot (44px wide) always sits on the place itself, never pushed along by the edge.
+  const px = (HQ_AT[0] - box[0]) * s, py = (HQ_AT[1] - box[1]) * s;
+  pin.classList.toggle('out', px < 0 || px > W || py < 0 || py > H);
+  pin.style.transform = 'translate(' + Math.round(px - 22) + 'px,' + Math.round(py - pin.offsetHeight / 2) + 'px)';
+}
+// Going in takes 650ms, coming back to everything 480ms. Ease in and out: cubic-bezier(.65, 0, .35, 1).
+const MOVE_IN = 650, MOVE_BACK = 480;
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function frame(animate) {
+  if (mapBox.hidden) return;
+  const moving = raf !== 0;
+  cancelAnimationFrame(raf); raf = 0;
+  const to = targetBox(), from = vb;
+  if (!animate || !from || reduceMotion.matches) { setView(to); return; }
+  // Picked again mid-move: carry on from where the map is, already travelling, so it never stalls or jumps.
+  const start = performance.now(), dur = state.region ? MOVE_IN : MOVE_BACK, ease = moving ? easeOut : easeInOut;
+  const step = now => {
+    const t = Math.min((now - start) / dur, 1), e = ease(t);
+    setView(from.map((v, i) => v + (to[i] - v) * e));
+    raf = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  raf = requestAnimationFrame(step);
+}
+// What was on show fades out in 150ms in its own place, while the new names wait to rise in.
+function fadeOut(node) {
+  if (!node || !node.childElementCount) return;
+  const g = node.cloneNode(true);
+  g.removeAttribute('id'); g.removeAttribute('aria-labelledby'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  g.hidden = false; g.classList.add('ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+  node.before(g);
+  g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' }).onfinish = () => g.remove();
+}
+let shownRegion;
+
+/* ---------- A chosen company ---------- */
+function detail(name, group) {
+  const rule = group.kind === 'towing' ? 'Cleared for its own logo and the four Guardian marks.'
+    : group.kind === 'separate' ? 'Cleared for its own logo only.' : 'Cleared for the four Guardian marks.';
+  const marks = el('ul', { className: 'marks', ariaLabel: 'Cleared logos for ' + name });
+  if (group.kind !== 'hq') marks.append(el('li', { className: 'own' }, [el('b', { textContent: name }), el('span', { textContent: 'Own logo, art to come' })]));
+  if (group.kind !== 'separate') MARKS.forEach(m => marks.append(el('li', { className: m.tall ? 'tall' : '' }, [el('img', { src: m.src, alt: m.name, width: m.w, height: m.h })])));
+  const body = el('div', { className: 'detail enter' }, [
+    el('p', { className: 'now', textContent: 'Now ordering for ' + name + '.' }),
+    el('p', { className: 'rule-text', textContent: rule }),
+    marks,
+  ]);
+  if (group.kind === 'separate') body.append(el('p', { className: 'stop-line', textContent: 'Guardian logos are never offered to this company.' }));
+  const btn = el('a', { className: 'btn', href: '../index.html#garment', textContent: 'See a garment with these logos' });
+  btn.dataset.demoStep = 'garment';
+  btn.insertAdjacentHTML('beforeend', ICON.go);
+  body.append(btn);
+  return body;
+}
+
+function chooseCompany(name) {
+  const open = state.company === name;
+  state.company = open ? null : name;
+  update(false);
+  const again = document.querySelector('[data-company="' + CSS.escape(name) + '"]');
+  if (again) again.focus({ preventScroll: true });
+  if (!open) statusEl.textContent = 'Now ordering for ' + name + '. Showing its cleared logos.';
+}
+
+/* ---------- The type column ---------- */
+function renderPanel() {
+  panel.replaceChildren();
+  if (!state.region) {
+    const list = el('ul', { className: 'choose enter' });
+    ORDER.forEach(k => {
+      const g = GROUPS[k];
+      const b = el('button', { type: 'button', className: 'pick' }, [el('span', { className: 'nm', textContent: g.name }), el('span', { className: 'ct', textContent: plural(g.companies.length) })]);
+      b.insertAdjacentHTML('beforeend', ICON.go);
+      b.addEventListener('click', () => pick(k, true));
+      list.append(el('li', { className: k === 'hq' ? 'split' : '' }, [b]));
+    });
+    panel.append(el('h2', { id: 'panel-title', className: 'visually-hidden', textContent: 'Choose a region', tabIndex: -1 }), list);
+    return;
+  }
+  const group = GROUPS[state.region];
+  const back = el('button', { type: 'button', className: 'linklike back-link' });
+  back.insertAdjacentHTML('beforeend', ICON.back + 'All companies');
+  back.addEventListener('click', () => { pick(null); panel.querySelector('.pick').focus({ preventScroll: true }); });
+  const meta = group.kind === 'towing' ? plural(group.companies.length) + ' in ' + both(group.states || []) + '.'
+    : group.kind === 'hq' ? 'Guardian itself, in West Palm Beach.'
+    : 'Owned by Guardian and branded on their own.';
+  const wrap = el('div', { className: 'enter' }, [el('h2', { id: 'panel-title', textContent: group.name, tabIndex: -1 }), el('p', { className: 'meta-line', textContent: meta })]);
+  panel.append(back, wrap);
+
+  if (group.kind === 'separate') {
+    // The names are on the stage; the column holds what they are cleared for.
+    if (state.company) panel.append(detail(state.company, group));
+    return;
+  }
+  const list = el('ul', { className: 'cos' });
+  group.companies.forEach(name => {
+    const open = state.company === name;
+    const b = el('button', { type: 'button', className: 'co' }, [el('span', { className: 'nm', textContent: name })]);
+    if (name === YOURS) b.append(el('span', { className: 'sub', textContent: 'your company' }));
+    b.setAttribute('aria-expanded', String(open));
+    b.dataset.company = name;
+    b.addEventListener('click', () => chooseCompany(name));
+    const li = el('li', {}, [b]);
+    if (open) li.append(detail(name, group));
+    list.append(li);
+  });
+  panel.append(list);
+}
+
+function renderSolo() {
+  const on = state.region === 'separate';
+  solo.hidden = !on;
+  if (!on) { solo.replaceChildren(); return; }
+  if (solo.childElementCount) {
+    solo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.company === state.company)));
+    return;
+  }
+  GROUPS.separate.companies.forEach(name => {
+    const b = el('button', { type: 'button', textContent: name });
+    b.dataset.company = name;
+    b.setAttribute('aria-pressed', String(state.company === name));
+    b.addEventListener('click', () => chooseCompany(name));
+    solo.append(b);
+  });
+}
+
+/* ---------- State ---------- */
+function writeUrl() {
+  try {
+    const q = new URLSearchParams(location.search);
+    state.region ? q.set('region', state.region) : q.delete('region');
+    state.company ? q.set('company', state.company) : q.delete('company');
+    const s = q.toString();
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  } catch (e) { /* file:// may refuse; the page still works */ }
+}
+
+function update(animate) {
+  const r = state.region;
+  const moving = animate && r !== shownRegion && !reduceMotion.matches;
+  document.querySelectorAll('.ghost').forEach(g => g.remove());
+  if (moving) { fadeOut(panel); if (shownRegion === 'separate') fadeOut(solo); }
+  shownRegion = r;
+  mapBox.style.setProperty('--move', (r ? MOVE_IN : MOVE_BACK) + 'ms');
+  panel.classList.toggle('settled', !animate);
+  TOWING.forEach(k => {
+    if (!shapes[k]) return;
+    shapes[k].setAttribute('aria-pressed', String(r === k));
+    labels[k].classList.toggle('on', r === k);
+    labels[k].classList.toggle('back', !!r && r !== k);
+  });
+  pin.setAttribute('aria-pressed', String(r === 'hq'));
+  pin.classList.toggle('back', !!r && r !== 'hq');
+  mapBox.classList.toggle('has-choice', !!r);
+  mapBox.classList.toggle('is-separate', r === 'separate');
+  if (state.company) {
+    document.getElementById('ordering-for').textContent = state.company;
+    document.getElementById('ordering-region').textContent = GROUPS[r].name;
+  }
+  renderPanel();
+  renderSolo();
+  frame(animate);
+  writeUrl();
+}
+
+function pick(region, focusList) {
+  if (state.region !== region) state.company = null;
+  state.region = region;
+  update(true);
+  statusEl.textContent = region ? GROUPS[region].name + ': ' + plural(GROUPS[region].companies.length) + '.' : 'All companies.';
+  if (focusList) {
+    const target = region === 'separate' ? solo.querySelector('button') : panel.querySelector('h2');
+    if (target) target.focus({ preventScroll: true });
+  }
+}
+
+// Escape goes back to everything.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !state.region || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest('input, textarea')) return;
+  e.preventDefault();
+  pick(null);
+  const first = panel.querySelector('.pick');
+  if (first) first.focus({ preventScroll: true });
+});
+
+// Start from the link, if it names a region or a company.
+const params = new URLSearchParams(location.search);
+const wantRegion = params.get('region'), wantCompany = params.get('company');
+if (wantCompany) {
+  for (const [k, g] of Object.entries(GROUPS)) {
+    const hit = g.companies.find(c => norm(c) === norm(wantCompany));
+    if (hit) { state.region = k; state.company = hit; break; }
+  }
+}
+if (!state.region && wantRegion && GROUPS[wantRegion]) state.region = wantRegion;
+update(false);
+
+new ResizeObserver(() => frame(false)).observe(mapBox);
+if (document.fonts) document.fonts.ready.then(() => frame(false));
+</script>
+<script src="../demo-links.js"></script>
+</body>
+</html>

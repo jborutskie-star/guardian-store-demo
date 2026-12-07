@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to the Guardian store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="store.css">
+<style>
+  /* Front door: form on the gray ground at left, the fleet full height at right. */
+  .signin { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); min-height: 100vh; min-height: 100dvh; }
+  .signin-side { display: grid; grid-template-rows: auto 1fr auto; gap: var(--s4); padding: var(--s4) var(--s6); }
+  .signin-logo { display: inline-flex; align-items: center; min-height: 48px; justify-self: start; }
+  .signin-logo img { width: 208px; height: auto; }
+  .signin-panel { align-self: center; width: 100%; max-width: 520px; }
+  .signin-foot { color: var(--ink-2); font-size: var(--t-small); padding-top: var(--s2); border-top: 1px solid var(--rule); max-width: 520px; text-wrap: balance; }
+
+  /* The one enormous thing. */
+  .state h1 { font-size: clamp(44px, 1rem + 3.5vw, 70px); line-height: 1; }
+  .state h1:focus { outline: none; }
+  .state[hidden] { display: none; }
+  .lede { margin-top: var(--s3); font-size: var(--t-lede); line-height: 1.5; color: var(--ink); max-width: 30em; }
+  .lede strong { overflow-wrap: anywhere; }
+  .nowrap { white-space: nowrap; }
+
+  .state form { margin-top: var(--s5); display: grid; gap: var(--s3); }
+  .state .btn { width: 100%; }
+  .after { margin-top: var(--s2); }
+
+  .msg { font-weight: 700; color: var(--red-deep); }
+  .msg:empty { display: none; }
+
+  /* Six code boxes: the moment of the page. */
+  .code { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .code legend { padding: 0; margin-bottom: 12px; font-weight: 700; }
+  .code-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) var(--s3) repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; }
+  .code-boxes input {
+    width: 100%; min-width: 0; height: 76px; padding: 0;
+    border: 1px solid var(--gray); border-radius: 20px; /* six boxes read as one code, so rounded boxes, not capsules */
+    background: var(--field); color: var(--ink);
+    font: 700 38px/1 var(--sans); text-align: center; font-variant-numeric: tabular-nums;
+    caret-color: var(--red-deep);
+    transition: border-color var(--ease), box-shadow var(--ease);
+  }
+  .code-boxes input:hover { border-color: var(--ink); }
+  .code-boxes input.filled { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .code-boxes input:focus-visible { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); outline: 3px solid var(--ink); outline-offset: 2px; }
+  .code[data-invalid] .code-boxes input:not(.filled) { border: 2px solid var(--red-deep); }
+  .code .hint { margin-top: var(--s2); }
+  .code .msg { margin-top: var(--s1); }
+
+  /* Signed in: an arrival. */
+  .facts { list-style: none; margin: var(--s4) 0 0; padding: 0; }
+  .facts li { padding: 14px 0; text-wrap: pretty; }
+  .facts li + li { border-top: 1px solid var(--rule); }
+  .facts + .actions { margin-top: var(--s3); }
+
+  /* Photo: full height, cropped on the working trucks. Its black road carries the tagline art. */
+  .signin-photo { position: relative; overflow: hidden; background: var(--night); }
+  .signin-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 42%; }
+  .signin-photo .tag { position: absolute; left: var(--s6); right: var(--s6); bottom: var(--s6); display: grid; gap: var(--s2); color: #fff; }
+  .signin-photo .tag img { width: min(360px, 100%); height: auto; margin-left: -19px; }
+  .signin-photo .tag p { font-weight: 600; }
+
+  @media (max-width: 1100px) {
+    .signin-side { padding-inline: var(--s5); }
+    .signin-photo .tag { left: var(--s5); right: var(--s5); bottom: var(--s5); }
+  }
+  @media (max-width: 860px) {
+    .signin { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .signin-side { padding: var(--s3) var(--gutter) var(--s5); gap: var(--s5); }
+    .signin-logo img { width: 184px; }
+    .signin-panel { align-self: start; max-width: 560px; }
+    .signin-photo { height: 380px; }
+    .signin-photo > img { object-position: 60% 30%; }
+    .signin-photo .tag { left: var(--gutter); right: var(--gutter); bottom: var(--s3); }
+    .signin-photo .tag img { width: 240px; margin-left: -13px; }
+    .signin-foot { order: 3; }
+  }
+  @media (max-width: 480px) {
+    .code-boxes { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)) 10px repeat(3, minmax(0, 1fr)); }
+    .code-boxes input { height: 72px; font-size: 36px; }
+    .state form { margin-top: var(--s4); }
+    .facts { margin-top: var(--s4); }
+    .facts li { padding-block: 16px; }
+  }
+
+  /* ---------- Phone: one dark, centred screen. Logo, title, one field, one red button. ---------- */
+  @media (max-width: 760px) {
+    body { background: var(--night); color: #fff; }
+    .signin { display: block; min-height: 100vh; min-height: 100dvh; background: var(--night); }
+    .signin-photo { display: none; }
+    .signin-side {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+      min-height: 100vh; min-height: 100dvh; padding: var(--s3) var(--gutter) var(--s3); text-align: center;
+    }
+    .signin-side :focus-visible { outline-color: #fff; }
+    .signin-logo { margin-top: auto; justify-self: auto; }
+    .signin-logo img { width: 128px; }
+    .signin-panel { width: 100%; max-width: 380px; margin-top: var(--s3); }
+    .signin-foot { margin-top: auto; padding-top: var(--s5); border: 0; color: #fff; font-size: 15px; max-width: 300px; }
+
+    .state h1 { color: #fff; font-size: clamp(40px, 11.5vw, 48px); line-height: 1; }
+    .lede { margin: var(--s2) auto 0; color: #fff; font-size: 17px; max-width: 30ch; }
+    .state form { margin-top: var(--s4); gap: var(--s2); }
+    .field input { text-align: center; }
+    .field input {
+      height: 56px; border-color: var(--slate-3); background: var(--slate); color: #fff; caret-color: #fff;
+    }
+    .field input:hover, .field input:focus-visible { border-color: #fff; background: var(--slate-2); }
+    .state .btn.go { min-height: 56px; }
+    .msg { color: #FF7A7A; text-align: center; }
+    .field input[aria-invalid="true"] { border-color: #FF7A7A; }
+    .after { margin-top: var(--s2); }
+    .linklike { color: #fff; }
+
+    .code legend { width: 100%; text-align: center; }
+    .code-boxes { margin-inline: auto; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)) 8px repeat(3, minmax(0, 1fr)); }
+    .code-boxes input { height: 76px; border-radius: 16px; font-size: 36px; border-color: var(--slate-3); background: var(--slate); color: #fff; caret-color: #fff; }
+    .code-boxes input:hover { border-color: #fff; }
+    .code-boxes input.filled, .code-boxes input:focus-visible { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; background: var(--slate-2); }
+    .code-boxes input:focus-visible { outline-color: #fff; }
+    .code[data-invalid] .code-boxes input:not(.filled) { border: 2px solid #FF7A7A; }
+    .code .hint { color: #fff; }
+
+    .facts { margin-top: var(--s4); }
+    .facts li { padding: 14px 4px; }
+    .facts li + li { border-top-color: var(--night-rule); }
+  }
+</style>
+</head>
+<body>
+<main class="signin" id="main">
+  <div class="signin-side">
+    <a class="signin-logo" href="../index.html#home" data-demo-step="home"><picture><source media="(max-width: 760px)" srcset="assets/guardian-icon-on-dark.png" width="1600" height="849"><img src="assets/guardian-wide-on-light.png" alt="Guardian Fleet Services" width="1600" height="220"></picture></a>
+
+    <div class="signin-panel">
+      <section class="state" id="state-email" aria-labelledby="h-email">
+        <h1 id="h-email" tabindex="-1">Sign in to the Guardian store</h1>
+        <form id="email-form" novalidate>
+          <div class="field">
+            <label for="email">Work email</label>
+            <input id="email" type="email" name="email" autocomplete="email" spellcheck="false" value="javery@guardianofthehighways.com" aria-describedby="email-msg">
+            <p class="msg" id="email-msg" aria-live="polite"></p>
+          </div>
+          <button class="btn go" type="submit">Email me a code</button>
+        </form>
+      </section>
+
+      <section class="state" id="state-code" aria-labelledby="h-code" hidden>
+        <h1 id="h-code" tabindex="-1">Check your email</h1>
+        <p class="lede" id="code-lede">We sent a <span class="nowrap">six-digit</span> code to <strong id="sent-to">javery@guardianofthehighways.com</strong>.</p>
+        <form id="code-form" novalidate>
+          <fieldset class="code" aria-describedby="code-lede code-hint code-msg">
+            <legend>Six-digit code</legend>
+            <div class="code-boxes">
+              <input type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" aria-label="Digit 1 of 6">
+              <input type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="6" aria-label="Digit 2 of 6">
+              <input type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="6" aria-label="Digit 3 of 6">
+              <input type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="6" aria-label="Digit 4 of 6" style="grid-column: 5">
+              <input type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="6" aria-label="Digit 5 of 6">
+              <input type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="6" aria-label="Digit 6 of 6">
+            </div>
+            <p class="hint" id="code-hint">This is a demo. Any six digits will work.</p>
+            <p class="msg" id="code-msg" aria-live="polite"></p>
+          </fieldset>
+          <button class="btn go" type="submit">Sign in</button>
+        </form>
+        <p class="after"><button class="linklike" type="button" id="change-email">Use a different email</button></p>
+      </section>
+
+      <section class="state" id="state-done" aria-labelledby="h-done" hidden>
+        <h1 id="h-done" tabindex="-1">Welcome, Jordan.</h1>
+        <p class="lede">You are ordering for <strong>Ace Wrecker</strong> in the <strong class="nowrap">Florida–Georgia</strong> region.</p>
+        <ul class="facts">
+          <li>Your orders go on Ace Wrecker's part of the monthly Guardian invoice.</li>
+          <li>You will only be offered logos Ace Wrecker is cleared to use.</li>
+          <li>This browser stays signed in for 90 days.</li>
+        </ul>
+        <div class="actions">
+          <a class="btn go" href="../index.html#home" data-demo-step="home">Go to the store</a>
+        </div>
+        <p class="after"><button class="linklike" type="button" id="sign-out">Sign out</button></p>
+      </section>
+    </div>
+
+    <p class="signin-foot">Built and decorated by Fully Promoted Vero Beach for Guardian Fleet Services.</p>
+  </div>
+
+  <div class="signin-photo on-night">
+    <img src="assets/fleet-lineup.webp" alt="" width="2560" height="1796">
+    <div class="tag">
+      <img src="assets/guardian-of-the-highways-white.png" alt="Guardian of the Highways" width="1600" height="333">
+      <p>Towing • Recovery • Transportation</p>
+    </div>
+  </div>
+</main>
+
+<script>
+// Deep links: ?state=email|code|in  ·  &email=address  ·  &code=123 (partly typed code)  ·  &error=1 (show the state's message)
+(function () {
+  var states = { email: document.getElementById('state-email'), code: document.getElementById('state-code'), done: document.getElementById('state-done') };
+  var emailForm = document.getElementById('email-form');
+  var email = document.getElementById('email');
+  var emailMsg = document.getElementById('email-msg');
+  var codeForm = document.getElementById('code-form');
+  var codeSet = document.querySelector('.code');
+  var codeMsg = document.getElementById('code-msg');
+  var sentTo = document.getElementById('sent-to');
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.code-boxes input'));
+
+  function show(name, quiet) {
+    Object.keys(states).forEach(function (k) { states[k].hidden = k !== name; });
+    if (!quiet) states[name].querySelector('h1').focus();
+  }
+
+  function mark() { boxes.forEach(function (b) { b.classList.toggle('filled', b.value !== ''); }); }
+
+  function setCodeMsg(text) {
+    codeMsg.textContent = text;
+    if (text) codeSet.setAttribute('data-invalid', ''); else codeSet.removeAttribute('data-invalid');
+  }
+
+  function clearCode() {
+    boxes.forEach(function (b) { b.value = ''; });
+    mark();
+    setCodeMsg('');
+  }
+
+  function code() { return boxes.map(function (b) { return b.value; }).join(''); }
+
+  // The first empty box, or the last box when all six are filled.
+  function firstEmpty() {
+    for (var k = 0; k < boxes.length; k++) if (!boxes[k].value) return k;
+    return boxes.length - 1;
+  }
+  function focusBox(k) { boxes[k].focus(); boxes[k].select(); }
+
+  // Put digits into the boxes starting at index `from`, then go to the first empty box.
+  function fill(from, digits) {
+    for (var d = 0, i = from; d < digits.length && i < boxes.length; d++, i++) boxes[i].value = digits[d];
+    mark();
+    if (code().length === boxes.length) submitCode();
+    else focusBox(firstEmpty());
+  }
+
+  function submitCode() {
+    if (code().length < boxes.length) {
+      setCodeMsg('Enter all six digits.');
+      var empty = boxes.find(function (b) { return !b.value; });
+      (empty || boxes[0]).focus();
+      return;
+    }
+    setCodeMsg('');
+    show('done');
+  }
+
+  function submitEmail(quiet) {
+    var value = email.value.trim();
+    if (!value || value.indexOf('@') === -1) {
+      emailMsg.textContent = 'Enter your work email to continue.';
+      email.setAttribute('aria-invalid', 'true');
+      email.focus();
+      return;
+    }
+    emailMsg.textContent = '';
+    email.removeAttribute('aria-invalid');
+    sentTo.textContent = value;
+    clearCode();
+    show('code', true);
+    focusBox(0);
+  }
+
+  emailForm.addEventListener('submit', function (e) { e.preventDefault(); submitEmail(); });
+
+  email.addEventListener('input', function () {
+    if (emailMsg.textContent && email.value.indexOf('@') !== -1) {
+      emailMsg.textContent = '';
+      email.removeAttribute('aria-invalid');
+    }
+  });
+
+  boxes.forEach(function (box, i) {
+    box.addEventListener('beforeinput', function (e) { if (e.data && !/\d/.test(e.data)) e.preventDefault(); });
+
+    box.addEventListener('input', function (e) {
+      var digits = (e.inputType === 'insertText' && e.data ? e.data : box.value).replace(/\D/g, '');
+      box.value = '';
+      mark();
+      if (!digits) return;
+      setCodeMsg('');
+      // Phone autofill can drop the whole code into the first box.
+      fill(digits.length >= boxes.length ? 0 : i, digits.slice(0, boxes.length));
+    });
+
+    box.addEventListener('paste', function (e) {
+      var digits = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+      e.preventDefault();
+      if (!digits) return;
+      setCodeMsg('');
+      fill(digits.length >= boxes.length ? 0 : i, digits.slice(0, boxes.length));
+    });
+
+    box.addEventListener('keydown', function (e) {
+      var to = null;
+      if (e.key === 'Backspace') {
+        if (box.value) { box.value = ''; to = i; }
+        else if (i > 0) { boxes[i - 1].value = ''; to = i - 1; }
+        else to = 0;
+        mark();
+      } else if (e.key === 'Delete') { box.value = ''; mark(); to = i; }
+      else if (e.key === 'ArrowLeft') to = Math.max(i - 1, 0);
+      else if (e.key === 'ArrowRight') to = Math.min(i + 1, boxes.length - 1);
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = boxes.length - 1;
+      if (to === null) return;
+      e.preventDefault();
+      focusBox(to);
+    });
+
+    box.addEventListener('focus', function () { box.select(); });
+  });
+
+  // Click or tap: a filled box selects its digit so the next key replaces it.
+  // An empty box, or anywhere else on the code screen that is not a control, goes to the first empty box.
+  states.code.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    var t = e.target;
+    var k = boxes.indexOf(t);
+    if (k !== -1 && t.value) { e.preventDefault(); focusBox(k); return; }
+    if (k === -1 && t.closest('a, button, label')) return;
+    e.preventDefault();
+    focusBox(firstEmpty());
+  });
+
+  // Typing a digit on the code screen with no box focused goes into the first empty box.
+  document.addEventListener('keydown', function (e) {
+    if (states.code.hidden || e.ctrlKey || e.metaKey || e.altKey || !/^\d$/.test(e.key)) return;
+    var a = document.activeElement;
+    if (a && a.matches('input, textarea, button, a[href]')) return;
+    e.preventDefault();
+    setCodeMsg('');
+    fill(firstEmpty(), e.key);
+  });
+
+  codeForm.addEventListener('submit', function (e) { e.preventDefault(); submitCode(); });
+
+  document.getElementById('change-email').addEventListener('click', function () { clearCode(); show('email'); });
+  document.getElementById('sign-out').addEventListener('click', function () { clearCode(); show('email'); });
+
+  // Start in the state the link asks for.
+  var q = new URLSearchParams(location.search);
+  if (q.has('email')) email.value = q.get('email');
+  var start = q.get('state');
+  if (start === 'code') {
+    submitEmail(true);
+    var given = (q.get('code') || '').replace(/\D/g, '').slice(0, 5);
+    for (var k = 0; k < given.length; k++) boxes[k].value = given[k];
+    mark();
+    focusBox(firstEmpty());
+    if (q.get('error')) submitCode();
+  } else if (start === 'in' || start === 'done') {
+    sentTo.textContent = email.value;
+    show('done', true);
+  } else if (q.get('error')) {
+    submitEmail(true);
+  }
+})();
+</script>
+<script src="../demo-links.js"></script>
+</body>
+</html>

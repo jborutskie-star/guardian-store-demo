@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian company store</title>
+<link rel="icon" type="image/png" href="03%20-%20Store%20pages/assets/guardian-icon-on-light.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --chrome: #FFFFFF;
+    --ink: #111214;
+    --ink-2: #3A3D41;
+    --rule: #D7D9DC;
+    --hover: #F1F2F3;
+    --press: #E4E6E8;
+    --stage: #DFE1E4;
+    --font: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bar-h: 56px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--stage); color: var(--ink);
+    font: 500 15px/1.3 var(--font); -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--ink); color: #fff; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+
+  .chrome {
+    flex: none; display: grid; align-items: center; column-gap: 10px;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--bar-h);
+    padding: 0 10px 0 2px; background: var(--chrome); border-bottom: 1px solid var(--rule);
+  }
+  .stops { align-self: stretch; width: 0; min-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .stops::-webkit-scrollbar { display: none; }
+  .stops ol { display: flex; height: 100%; margin: 0; padding: 0; list-style: none; }
+  .stops button {
+    position: relative; height: 100%; padding: 0 10px; border: 0; background: none;
+    color: var(--ink-2); font-weight: 500; white-space: nowrap; cursor: pointer;
+  }
+  .stops button:hover { color: var(--ink); background: var(--hover); }
+  .stops button:active { background: var(--press); }
+  .stops button[aria-current="step"] { color: var(--ink); font-weight: 700; }
+  .stops button[aria-current="step"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--ink); }
+  .stops button:focus-visible { outline-offset: -4px; }
+
+  .pager { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 3px;
+    background: var(--chrome); color: var(--ink); font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ink-2); background: var(--hover); }
+  .btn:active { background: var(--press); }
+  .btn.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.solid:hover { background: #2B2E33; border-color: #2B2E33; }
+  .btn:disabled { visibility: hidden; }
+  .pos { min-width: 48px; text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .stage { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; background: var(--stage); }
+  .frame { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  /* Below 1280 wide the page keeps its 1280 layout and is scaled to fit; --s is set from the stage width. */
+  body.scaled .frame iframe { right: auto; bottom: auto; width: 1280px; height: calc(100% / var(--s)); transform: scale(var(--s)); transform-origin: 0 0; }
+  .frame iframe.loading { visibility: hidden; }
+
+  /* Below 1100 the stops get their own row above Back and Next. */
+  @media (max-width: 1099px) {
+    .chrome { grid-template-columns: 1fr; grid-template-rows: auto 56px; padding: 0 12px; }
+    .stops { margin: 0 -12px; min-width: calc(100% + 24px); border-bottom: 1px solid var(--rule); overflow: visible; }
+    .stops ol { flex-wrap: wrap; height: auto; }
+    .stops button { height: 48px; }
+    .stops button[aria-current="step"]::after { bottom: -1px; }
+    .pager { justify-content: flex-end; }
+  }
+  .stops .short { display: none; }
+  @media (max-width: 680px) {
+    .stops .full { display: none; }
+    .stops .short { display: inline; }
+    .stops button { padding: 0 7px; font-size: 14px; }
+    .stops button[aria-current="step"]::after { left: 7px; right: 7px; }
+    .pager svg { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn, .stops button { transition: background-color .12s, border-color .12s, color .12s; }
+  }
+</style>
+</head>
+<body>
+<header class="chrome">
+  <nav class="stops" id="stops" aria-label="Pages"><ol id="stopList"></ol></nav>
+  <div class="pager">
+    <button type="button" class="btn" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+    <span class="pos" id="pos"></span>
+    <button type="button" class="btn solid" id="next"><span id="nextName">Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</header>
+
+<main class="stage"><div class="frame" id="frame"></div></main>
+
+<script>
+const STEPS = [
+  { id: 'start', name: 'Start', src: 'start.html' },
+  { id: 'signin', name: 'Sign in', src: '03 - Store pages/sign-in.html' },
+  { id: 'home', name: 'Home', src: '01 - Homepage directions/C1-doors.html' },
+  { id: 'regions', name: 'Companies', src: '03 - Store pages/regions-open.html' },
+  { id: 'garment', name: 'Garment and logo', short: 'Garment', src: '03 - Store pages/garment.html' },
+  { id: 'cards', name: 'Business cards', short: 'Cards', src: '02 - Business card editor/1-paper.html' },
+  { id: 'monthly', name: 'Monthly bill', short: 'Bill', src: '03 - Store pages/monthly.html' },
+  { id: 'proof', name: 'Art proof', short: 'Proof', src: '04 - Art proof/index.html' },
+];
+const STORY = STEPS.length - 1;
+
+const $ = id => document.getElementById(id);
+const frame = $('frame'), stopList = $('stopList');
+let step = 'start', current = null;
+
+STEPS.forEach(s => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.dataset.step = s.id;
+  if (s.short) b.innerHTML = '<span class="full">' + s.name + '</span><span class="short">' + s.short + '</span>'; else b.textContent = s.name;
+  b.addEventListener('click', () => go(s.id));
+  li.appendChild(b); stopList.appendChild(li);
+});
+
+function render() {
+  const i = STEPS.findIndex(s => s.id === step), s = STEPS[i];
+  stopList.querySelectorAll('button').forEach(b => {
+    if (b.dataset.step === s.id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  $('pos').textContent = i === 0 ? '' : i + ' of ' + STORY;
+  $('prev').disabled = i === 0;
+  $('nextName').textContent = i === STEPS.length - 1 ? 'Back to start' : 'Next';
+  document.title = i === 0 ? 'Guardian company store' : s.name + ' · Guardian company store';
+  show(encodeURI(s.src), s.name);
+  fit();
+}
+
+// Below 1280 the page is scaled down to fit; under 600 wide it shows at its own phone layout instead.
+const LAPTOP = 1280, MIN_SCALED = 600, stage = document.querySelector('.stage');
+function fit() {
+  const w = stage.clientWidth, on = w >= MIN_SCALED && w < LAPTOP;
+  document.body.classList.toggle('scaled', on);
+  if (on) frame.style.setProperty('--s', w / LAPTOP); else frame.style.removeProperty('--s');
+}
+new ResizeObserver(fit).observe(stage);
+
+// Load the next page hidden and swap once it has painted.
+function show(src, title) {
+  if (current && current.dataset.src === src) return;
+  const f = document.createElement('iframe');
+  f.dataset.src = src; f.title = title; f.className = 'loading';
+  const old = current; current = f;
+  let done = false;
+  const reveal = () => {
+    if (done || current !== f) return; done = true;
+    f.classList.remove('loading');
+    frame.querySelectorAll('iframe').forEach(x => { if (x !== f) x.remove(); });
+  };
+  f.addEventListener('load', () => requestAnimationFrame(reveal));
+  setTimeout(reveal, 2500);
+  f.src = src;
+  frame.appendChild(f);
+  if (!old) f.classList.remove('loading');
+}
+
+function go(id) {
+  if (!STEPS.some(s => s.id === id)) return;
+  step = id;
+  history.replaceState(null, '', '#' + id);
+  render();
+}
+function move(d) { const i = STEPS.findIndex(s => s.id === step) + d; if (i >= 0 && i < STEPS.length) go(STEPS[i].id); }
+
+$('prev').addEventListener('click', () => move(-1));
+$('next').addEventListener('click', () => (step === STEPS[STEPS.length - 1].id ? go('start') : move(1)));
+
+function key(k) {
+  if (k === 'ArrowRight') move(1);
+  else if (k === 'ArrowLeft') move(-1);
+  else return false;
+  return true;
+}
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+  if (key(e.key)) e.preventDefault();
+});
+
+// Links inside the pages move the frame to another page (see demo-links.js).
+window.addEventListener('message', e => {
+  const m = e.data;
+  if (!m || typeof m !== 'object') return;
+  if (m.gfsDemo === 'goto' && typeof m.step === 'string') go(m.step.split('/')[0]);
+  if (m.gfsDemo === 'key' && typeof m.key === 'string') key(m.key);
+});
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id !== step) go(id); });
+
+const first = location.hash.slice(1);
+if (STEPS.some(s => s.id === first)) step = first;
+go(step);
+</script>
+</body>
+</html>

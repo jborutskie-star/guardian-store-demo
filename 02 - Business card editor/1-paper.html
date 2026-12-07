@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business cards · Guardian Fleet Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Crimson+Pro:wght@400&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="editor.css">
+<style>
+/* 1. Paper. The proof on the desk: daylight, matte uncoated stock, the card
+   lying flat and square to the eye on a cool gray ground. */
+:root {
+  --stage-bg: #E9EBEC;
+  --viewer-ink: #111214;
+  --viewer-ground: #FFFFFF;
+  --viewer-rule: #C9CCD0;
+  --side-hover: #F1F2F2;
+  --edge-lit: #CFCAC2;
+  --edge-away: #A9A49C;
+  --grain-opacity: 0.14;   /* even and very quiet */
+  --stage-pad-top: 40px;
+  --stage-pad-x: 40px;
+  --stage-pad-bottom: 48px;
+  --card-max: 780px;
+}
+@media (max-height: 860px) and (min-width: 761px) {
+  .stage { --stage-pad-top: 20px; --stage-pad-x: 48px; --stage-pad-bottom: 38px; }
+}
+
+/* The card's shadow: a wide soft fall and a tight contact shade, both
+   sliding a little away from the tilt. */
+.card-shadow { translate: calc(var(--tilt-nx) * -8px) calc(var(--tilt-ny) * -5px); }
+.card-shadow::before, .card-shadow::after { content: ""; position: absolute; }
+.card-shadow::before {
+  inset: 4% 3% -2% 3%;
+  background: rgba(30, 36, 42, 0.20);
+  filter: blur(18px);
+  transform: translateY(14px);
+}
+.card-shadow::after {
+  inset: 1% 0.5% 0 0.5%;
+  background: rgba(30, 36, 42, 0.18);
+  filter: blur(3px);
+  transform: translateY(3px);
+}
+
+/* A broad soft patch of daylight (never above 10% white) that follows the
+   pointer, and a faint shade on the far side so it reads on white stock. */
+.face-light {
+  background:
+    radial-gradient(90% 120% at calc(var(--pointer-x) * 100%) calc(var(--pointer-y) * 100%),
+      rgba(255, 255, 255, calc(0.04 + 0.06 * var(--pointer-over))) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(120% 150% at calc(100% - var(--pointer-x) * 100%) calc(100% - var(--pointer-y) * 100%),
+      rgba(24, 28, 32, calc(0.035 * var(--pointer-over))) 0%, rgba(24, 28, 32, 0) 60%);
+}
+</style>
+<style>.proposal{display:none!important}</style>
+</head>
+<body>
+<script>
+window.STAGING = { maxTilt: 10, restX: 0, restY: 0, depth: 0.005, ease: 0.10 };
+</script>
+<script src="assets/qr-data.js"></script>
+<script src="editor.js"></script>
+<script src="../demo-links.js"></script>
+</body>
+</html>

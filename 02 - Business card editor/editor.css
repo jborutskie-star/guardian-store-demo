@@ -1,0 +1,896 @@
+/* ==========================================================================
+   Guardian business card editor: shared styling for all three stagings.
+   The chrome wears the provisional Iron store skin; every skin decision is a
+   token in the first block, so a different homepage direction only edits
+   these. A staging file styles the room around the card through the
+   staging hooks below and the class names documented at the top of
+   editor.js.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Iron store skin (provisional) ---- */
+  --display: "Oswald", "Arial Narrow", sans-serif;
+  --sans: "Public Sans", system-ui, sans-serif;
+  --ground: #F1F2F2;        /* page ground */
+  --tile: #FFFFFF;          /* panels and fields */
+  --ink: #111214;
+  --ink-2: #3F4347;         /* secondary text, never lighter on light grounds */
+  --rule: #C9CCD0;
+  --field-line: #6C6C6C;    /* field borders */
+  --night: #0B0C0E;         /* header and footer band */
+  --night-rule: #2E3136;
+  --red: #DE2424;           /* the one primary action per screen */
+  --red-deep: #AE1E24;
+  --white: #FFFFFF;
+  --radius: 2px;            /* panels and lists */
+  --round: 999px;           /* every control: buttons, fields, choices */
+  --field-h: 48px;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px;
+  /* Type and control scale. These are the 761px-and-up values; the phone
+     block near the end puts back the larger phone sizes. */
+  --fs: 16px;          /* body and field text */
+  --fs-label: 15px;    /* labels, small text */
+  --fs-btn: 17px;      /* the red primary button */
+  --field-pad: 24px;   /* side padding inside controls */
+
+  /* ---- Staging hooks (neutral defaults; a staging overrides them) ---- */
+  --stage-bg: #E9EBEC;        /* viewer column background */
+  --viewer-ink: #111214;      /* viewer controls and status text */
+  --viewer-ground: #FFFFFF;   /* unpressed Front/Back fill, text on the pressed one */
+  --viewer-rule: #C9CCD0;     /* rule above the viewer toolbar */
+  --edge-lit: #CFCAC2;        /* top and left edge faces */
+  --edge-away: #A9A49C;       /* bottom and right edge faces */
+  --grain-opacity: 0.12;
+  --perspective: 2200px;
+  --flip-duration: 820ms;
+  --flip-ease: cubic-bezier(0.45, 0, 0.25, 1);
+  /* Room around the card inside the stage. The card takes the largest size
+     that fits what is left, up to --card-max. */
+  --stage-pad-top: 32px;
+  --stage-pad-x: 56px;
+  --stage-pad-bottom: 40px;   /* holds the status line under the card */
+  --card-max: 860px;
+
+  font-family: var(--sans);
+  font-size: var(--fs);
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+h1, h2, p, ul, fieldset, legend { margin: 0; padding: 0; }
+ul { list-style: none; }
+body {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--ground);
+}
+::selection { background: var(--red-deep); color: var(--white); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+button, input { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.vh {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Store header ----------
+   Copied value for value from 03 - Store pages/store.css so the card page
+   carries the same header as every store page. Change both together. */
+.store-header {
+  --maxw: 1312px;
+  --gutter: clamp(16px, 4.4vw, 64px);
+  --edge: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  --slate: #2B2E33;
+  --slate-2: #3A3E45;
+  --slate-3: #4A4F57;
+  --hd-ease: 120ms ease-out;
+  background: var(--night); color: var(--white); min-width: 0;
+  line-height: 1.55;
+}
+.store-header :focus-visible { outline-color: var(--white); }
+.store-header .icon { stroke-linecap: square; stroke-linejoin: miter; }
+.store-header a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.skip {
+  position: absolute; left: var(--s2); top: -200px; z-index: 20;
+  padding: 12px 18px; background: #fff; color: var(--ink); font-weight: 700;
+}
+.skip:focus { top: var(--s2); }
+.store-top {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: 14px var(--edge);
+}
+.store-logo { display: inline-flex; align-items: center; min-height: 48px; flex: none; text-decoration: none; }
+.store-logo img { display: block; max-width: 100%; width: auto; height: 38px; }
+.store-search {
+  display: flex; align-items: center; flex: 0 1 620px; min-width: 260px; height: 52px; margin-left: auto;
+  padding: 0 4px 0 20px; border-radius: var(--round); background: var(--slate); color: #fff;
+  transition: background-color var(--hd-ease);
+}
+.store-search:hover, .store-search:focus-within { background: var(--slate-2); }
+.store-search:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.store-search label { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 44px; padding-right: 14px; font-weight: 600; cursor: text; }
+.store-search input {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0;
+  background: transparent; color: #fff; font-size: 17px; caret-color: #fff;
+  -webkit-appearance: none; appearance: none;
+}
+.store-search input::-webkit-search-decoration, .store-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.store-search button {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; height: 44px; padding: 0 16px 0 18px;
+  border: 0; border-radius: var(--round); background: var(--slate-3); color: #fff;
+  font-weight: 600; cursor: pointer; transition: background-color var(--hd-ease), color var(--hd-ease);
+}
+.store-search button:hover { background: #fff; color: var(--ink); }
+.store-search button:active { background: var(--rule); color: var(--ink); }
+.store-search button .icon { width: 18px; height: 18px; }
+.store-search button:focus-visible { outline-offset: -3px; outline-color: var(--ink); background: #fff; color: var(--ink); }
+.store-account { display: flex; gap: 4px; }
+.store-account a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px;
+  font-weight: 600; color: #fff; text-decoration: none; white-space: nowrap;
+}
+.store-account a:hover, .store-nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.store-account a:active, .store-nav a:active { color: var(--rule); }
+.store-header svg { width: 20px; height: 20px; flex: none; }
+
+.store-bar {
+  display: flex; align-items: center; gap: 0 var(--s4);
+  padding: 0 var(--edge); border-top: 1px solid var(--night-rule);
+}
+.store-nav { display: flex; gap: 0 var(--s4); min-width: 0; }
+.store-nav a {
+  display: inline-flex; align-items: center; min-height: 52px;
+  font-weight: 600; font-size: 17px; color: #fff; text-decoration: none; white-space: nowrap;
+}
+.store-nav a { padding-inline: 8px; margin-inline: -8px; }
+.store-nav a:focus-visible, .store-account a:focus-visible { outline-offset: -3px; }
+.store-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.store-for { margin-left: auto; padding: 10px 0; color: #fff; white-space: nowrap; }
+.store-for strong { font-weight: 700; }
+/* 761px and up: the calmer laptop scale, as in store.css (phone keeps the values above). */
+@media (min-width: 761px) {
+  .store-top { padding-block: 12px; }
+  .store-logo { min-height: 44px; }
+  .store-logo img { height: 32px; }
+  .store-search { height: 44px; padding-right: 20px; }
+  .store-search input { font-size: 16px; }
+  .store-account a { min-height: 44px; }
+  .store-nav a { min-height: 44px; font-size: 15px; }
+}
+/* The search submits on Enter, like the store pages. Its button stays for keyboards and screen readers. */
+.store-search button {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.store-search button:focus-visible { position: static; width: auto; height: 36px; padding: 0 14px; margin: 0; overflow: visible; clip: auto; clip-path: none; }
+@media (max-width: 1400px) { .store-nav { gap: 0 var(--s2); } }
+@media (max-width: 1279px) {
+  .store-bar { flex-wrap: wrap; }
+  .store-nav { flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
+  .store-nav::-webkit-scrollbar { display: none; }
+  .store-for { margin-left: 0; flex-basis: 100%; padding: 0 0 12px; }
+}
+@media (max-width: 1100px) {
+  .store-logo img { height: 32px; }
+  .store-bar { flex-wrap: wrap; }
+  .store-nav { gap: 0 var(--s3); }
+  .store-for { margin-left: 0; flex-basis: 100%; padding: 0 0 12px; }
+}
+@media (max-width: 900px) {
+  .store-top { flex-wrap: wrap; row-gap: 10px; }
+  .store-account { margin-left: auto; }
+  .store-search { order: 3; flex: 1 1 100%; min-width: 0; margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .store-top { flex-wrap: wrap; gap: 8px 8px; padding-top: 6px; padding-bottom: 10px; }
+  .store-logo { flex: 1 1 0; min-width: 0; min-height: 44px; }
+  .store-logo img { height: auto; width: 100%; max-width: 168px; }
+  .store-account { gap: 0; margin-right: -10px; }
+  .store-account a { padding: 0 10px; }
+  .store-account .icon, .store-account svg { display: none; }
+  .store-search { order: 3; flex: 1 1 100%; min-width: 0; height: 48px; margin-left: 0; padding-left: 16px; padding-right: 2px; }
+  .store-search label { padding-right: 10px; }
+  .store-account a { min-height: 44px; }
+  .store-nav a { min-height: 48px; font-size: 16px; }
+  /* The nav scrolls inside itself; the page never scrolls sideways. */
+  .store-bar { padding-right: 0; }
+  .store-nav { flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; gap: 0 var(--s3); padding-right: var(--gutter); }
+  .store-nav::-webkit-scrollbar { display: none; }
+  .store-for { white-space: normal; padding-right: var(--gutter); font-size: 15px; }
+}
+
+/* ---------- Two columns on one ground ----------
+   The card and the fields share the stage's ground: no panel edge, rule or
+   second surface between them. A staging with a dark room can give the
+   form its own ground with --form-bg. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  background: var(--stage-bg);
+}
+
+/* ---------- Viewer ---------- */
+.viewer {
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--stage-bg);
+  color: var(--viewer-ink);
+}
+.viewer :focus-visible { outline-color: var(--viewer-ink); }
+
+/* The preview: the stage, with the Front/Back switch centred under the card
+   and the fit status laid over the foot of the stage, so a status message
+   never changes the card's size. */
+.preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  position: relative;
+}
+.preview > .stage { grid-row: 1; grid-column: 1; }
+.preview > .viewer-controls { grid-row: 2; grid-column: 1; }
+.preview > .status { grid-column: 1; }
+.viewer-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px var(--s4) 20px;
+}
+.sides { display: flex; gap: 8px; }
+.sides button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 22px;
+  border: 1px solid var(--seg-line, var(--field-line));
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+  background: var(--viewer-ground);
+  color: var(--viewer-ink);
+  font-size: var(--fs);
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--round);
+}
+.sides button[aria-pressed="false"]:hover { border-color: var(--viewer-ink); box-shadow: inset 0 0 0 1px var(--viewer-ink); }
+.sides button[aria-pressed="true"] { border-color: var(--viewer-ink); background: var(--viewer-ink); color: var(--viewer-ground); cursor: default; }
+.sides .icon { width: 18px; height: 18px; }
+.status {
+  grid-row: 1;
+  align-self: end;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--s4) 2px;
+  text-align: center;
+  font-size: var(--fs);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--viewer-ink);
+  text-wrap: balance;
+}
+.status:empty { visibility: hidden; }
+
+/* ---------- Stage and the 3D card ----------
+   One object: .card (tilt) > .flipper (Front/Back turn) > six faces.
+   Nothing else on the stage has the card's outline. */
+.stage {
+  /* Defaults; editor.js overwrites these inline every frame. */
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --tilt-nx: 0;
+  --tilt-ny: 0;
+  --pointer-x: 0.5;
+  --pointer-y: 0.5;
+  --pointer-over: 0;
+  --card-depth: 4px;
+  --card-width: 660px;
+  /* Where the card's centre sits, for floors and pools of light. */
+  --card-center: calc(50% + (var(--stage-pad-top) - var(--stage-pad-bottom)) / 2);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+  padding: var(--stage-pad-top) var(--stage-pad-x) var(--stage-pad-bottom);
+  cursor: default;
+}
+/* The card is a picture, not text: nothing on it selects, drags or shows a text cursor. */
+.stage, .stage * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.card-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(var(--card-max), 100cqw, 100cqh * 1.75);
+  aspect-ratio: 252 / 144;
+  perspective: var(--perspective);
+}
+.card-shadow { position: absolute; inset: 0; pointer-events: none; }
+/* The shadow turns over with the card, inside the same perspective, so for
+   the whole Front/Back turn it keeps the card's own width and shape. */
+.card-shadow { rotate: y 0deg; transition: rotate var(--flip-duration) var(--flip-ease); }
+.stage.is-back .card-shadow { rotate: y 180deg; }
+.card, .flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+/* The turn uses the rotate property so editor.js can lift the card with translate at the same time. */
+.flipper { rotate: y 0deg; transition: rotate var(--flip-duration) var(--flip-ease); }
+.flipper.is-back { rotate: y 180deg; }
+.no-anim, .no-anim * { transition: none !important; }
+
+.face, .edge {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face {
+  inset: 0;
+  overflow: hidden;
+  background: var(--white);
+}
+.face-front { transform: translateZ(calc(var(--card-depth) / 2)); }
+.face-back { transform: rotateY(180deg) translateZ(calc(var(--card-depth) / 2)); }
+
+/* Each edge is rotated so its outer side faces out; with backface hidden,
+   only the edges turned toward the viewer are ever drawn. */
+.edge { pointer-events: none; }
+.edge-top, .edge-bottom { left: 0; width: 100%; height: var(--card-depth); }
+.edge-left, .edge-right { top: 0; height: 100%; width: var(--card-depth); }
+.edge-top { top: calc(var(--card-depth) / -2); transform: rotateX(90deg); background: var(--edge-lit); }
+.edge-bottom { top: calc(100% - var(--card-depth) / 2); transform: rotateX(-90deg); background: var(--edge-away); }
+.edge-left { left: calc(var(--card-depth) / -2); transform: rotateY(-90deg); background: var(--edge-lit); }
+.edge-right { left: calc(100% - var(--card-depth) / 2); transform: rotateY(90deg); background: var(--edge-away); }
+
+.face svg { display: block; width: 100%; height: 100%; }
+.face-grain, .face-light { position: absolute; inset: 0; pointer-events: none; }
+.face-grain {
+  opacity: var(--grain-opacity);
+  background-size: 240px 240px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .10 1.3 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Card type */
+.card-svg text { text-rendering: geometricPrecision; font-kerning: normal; }
+.t-name { font-family: "Times New Roman", Times, serif; font-weight: 700; font-style: normal; fill: #C01830; }
+.t-title { font-family: "Times New Roman", Times, serif; font-weight: 400; font-style: italic; fill: #201820; }
+.t-contact { font-family: "Minion Pro", "Crimson Pro", Georgia, serif; font-weight: 400; font-style: normal; fill: #201820; }
+.safe { display: none; }
+.show-safe .safe { display: inline; }
+#measure { position: absolute; left: -9999px; top: 0; width: 10px; height: 10px; overflow: hidden; visibility: hidden; }
+
+/* ---------- Form panel ---------- */
+.panel {
+  --form-ground: var(--form-bg, var(--stage-bg));
+  background: var(--form-ground);
+  overflow-y: auto;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  padding: 28px 48px 0 16px;
+  scrollbar-color: #6C6C6C transparent;
+  scrollbar-width: thin;
+}
+.panel > form { padding-bottom: 32px; }
+.viewer-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 4px var(--s3);
+  padding: 28px var(--s4) 0;
+}
+.viewer-head h1 {
+  font: 900 44px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.004em;
+  color: var(--viewer-ink);
+}
+.type-field { width: min(340px, 100%); }
+.viewer .type-field > legend { color: var(--viewer-ink); }
+/* The form groups are separated by space alone, with a plain heading. */
+.group + .group { margin-top: 28px; }
+.proposal:not([hidden]) { margin-bottom: 24px; }
+.group h2 {
+  margin-bottom: 12px;
+  font: 700 17px/1.3 var(--sans);
+  color: var(--ink);
+}
+.row.row-where { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2); }
+.row + .row, .row + .field, .field + .row { margin-top: var(--s2); }
+.field { min-width: 0; border: 0; }
+.label, .field > label, .field > legend, .label-row {
+  display: block;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 22px;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.label-row label { font: inherit; }
+input[type="text"], input[type="email"], input[type="tel"] {
+  display: block;
+  width: 100%;
+  height: var(--field-h);
+  padding: 0 var(--field-pad);
+  font-size: var(--fs);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  border-radius: var(--round);
+  background: var(--tile);
+  caret-color: var(--red-deep);
+  transition: border-color 120ms ease-out;
+}
+input[type="text"]:hover, input[type="email"]:hover, input[type="tel"]:hover { border-color: var(--ink); }
+.panel input:focus-visible, .dropdown-button:focus-visible {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+input[readonly] { background: var(--ground); border-color: var(--rule); color: var(--ink); cursor: default; }
+input[readonly]:hover { border-color: var(--rule); }
+input[aria-invalid="true"] { border-color: var(--red-deep); border-width: 2px; padding-left: calc(var(--field-pad) - 1px); }
+.field-error { margin: 8px 0 0; font-size: var(--fs); color: var(--red-deep); font-weight: 600; }
+.field-error:empty { display: none; }
+
+/* Card type: three plain choices; the selected one is solid ink. */
+.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.seg { position: relative; display: block; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: flex; align-items: center; justify-content: center;
+  height: var(--field-h);
+  padding: 0 12px;
+  font-size: var(--fs); font-weight: 600; white-space: nowrap;
+  border: 1px solid var(--seg-line, var(--field-line));
+  border-radius: var(--round);
+  background: var(--viewer-ground);
+  color: var(--viewer-ink);
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.seg input { border-radius: var(--round); }
+.seg:hover input:not(:checked) + span { border-color: var(--viewer-ink); box-shadow: inset 0 0 0 1px var(--viewer-ink); }
+.seg input:checked + span { border-color: var(--viewer-ink); background: var(--viewer-ink); color: var(--viewer-ground); }
+.seg input:focus-visible + span { outline: 3px solid var(--viewer-ink); outline-offset: 2px; position: relative; z-index: 1; }
+
+.proposal { font-size: var(--fs); color: var(--ink-2); }
+.proposal strong { color: var(--ink); font-weight: 600; }
+
+/* Website: set by Guardian, so it reads as fixed text with a small lock,
+   not as a field. */
+.fixed {
+  display: flex; align-items: center; gap: 8px;
+  min-height: var(--field-h);
+  min-width: 0;
+  font-size: var(--fs);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.fixed .icon { width: 16px; height: 16px; color: var(--ink-2); }
+
+/* Email: one ordinary field holding the whole address. The two company
+   domains sit on their own line just under it, as the same separate choices
+   as Card type: the one the address ends in is solid ink. A hand-typed
+   domain marks neither. */
+.domains { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.domain {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 15px; font-weight: 600; white-space: nowrap;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.domain:hover:not([aria-pressed="true"]) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.domain[aria-pressed="true"] { border-color: #111214; background: #111214; color: var(--white); cursor: default; }
+@media (min-width: 761px) { .domain { height: 40px; } }
+
+.phones-field { margin-top: var(--s3); }
+.phones { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); }
+.phones .sub { flex: 1 1 150px; min-width: 0; }
+.phones .sub label { display: block; font-size: var(--fs-label); font-weight: 600; line-height: 22px; margin: 0 0 6px; }
+/* An added cell or fax line ends in a quiet round remove control beside the field. */
+.phones .sub:has(.line-input) { flex-basis: 198px; }
+.line-input { display: flex; align-items: center; gap: 4px; }
+.line-input input { flex: 1 1 auto; min-width: 0; }
+.line-remove {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.line-remove:hover { background: rgba(17, 18, 20, 0.08); }
+.line-remove .icon { width: 20px; height: 20px; }
+.adds { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; flex: 0 1 auto; min-height: var(--field-h); }
+.line-add { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; }
+.line-add .icon { width: 18px; height: 18px; }
+.line-add:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+.fit-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; }
+.fit-row .label { margin: 0; }
+.samples { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.text-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--fs);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--field-line);
+  cursor: pointer;
+}
+.text-btn:hover { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+
+/* ---------- Custom dropdown (ARIA listbox) ---------- */
+.dropdown { position: relative; }
+.dropdown-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: var(--field-h);
+  padding: 0 20px 0 var(--field-pad);
+  font-size: var(--fs);
+  text-align: left;
+  white-space: nowrap;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round);
+  background: var(--tile);
+  color: var(--ink);
+  cursor: pointer;
+}
+.dropdown-button:hover, .dropdown.is-open .dropdown-button { border-color: var(--ink); }
+.dropdown-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dropdown-chevron { width: 14px; height: 9px; flex: none; transition: transform 150ms ease-out; }
+.dropdown.is-open .dropdown-chevron { transform: rotate(180deg); }
+.dropdown-list {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 6px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--tile);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 26px;
+}
+.dropdown.up .dropdown-list { top: auto; bottom: 100%; margin: 0 0 6px; }
+.qty .dropdown-list { right: auto; min-width: 100%; width: max-content; }
+.dropdown-list:focus, .dropdown-list:focus-visible { outline: none; }
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px 0 14px;
+  border-radius: var(--round);
+  font-size: var(--fs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dropdown-option .check-icon { width: 16px; height: 16px; flex: none; visibility: hidden; }
+.dropdown-option[aria-selected="true"] { font-weight: 700; }
+.opt-note { margin-left: auto; padding-left: 16px; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dropdown-option[aria-selected="true"] .check-icon { visibility: visible; }
+.dropdown-option.is-active { background: var(--ground); outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* ---------- Finish: quantity and Add to cart ----------
+   Follows the last group on the same ground. On a laptop window every field
+   fits, so nothing scrolls; only a window too short or narrow for the form
+   scrolls it, and then editor.js ends the form between two fields. */
+.actionbar {
+  --form-ground: var(--form-bg, var(--stage-bg));
+  position: relative;
+  z-index: 3;
+  padding: 12px 48px 24px 16px;
+  background: var(--form-ground);
+  min-width: 0;
+}
+/* 761px and up: the form is laid out tight enough that every field shows at
+   once in a laptop window. The form row takes only the height its fields
+   need (never more than the window has) and Add to cart follows it. */
+@media (min-width: 761px) {
+  .workspace { grid-template-rows: minmax(0, auto) minmax(auto, 1fr); }
+  .actionbar { padding: 16px 24px 16px 16px; }   /* stretches, so a form ground runs to the window foot */
+  .panel { container-type: inline-size; padding: 14px 24px 0 16px; scroll-padding-bottom: 16px; }
+  .panel > form { padding-bottom: 4px; }   /* room for a focus ring */
+  .group + .group { margin-top: 16px; }
+  .group h2 { margin-bottom: 4px; line-height: 22px; }
+  .label, .field > label, .field > legend, .label-row, .phones .sub label { line-height: 20px; margin-bottom: 4px; }
+  .fit-row { margin-top: 4px; }
+  /* Only a window too small for the form scrolls it; its scrollbar then
+     stays in view as the sign that more fields follow. */
+  .panel.is-cut { scrollbar-width: auto; scrollbar-color: auto; }
+  .panel.is-cut::-webkit-scrollbar { width: 12px; }
+  .panel.is-cut::-webkit-scrollbar-track { background: transparent; }
+  .panel.is-cut::-webkit-scrollbar-thumb { background: #6C6C6C; border-radius: 999px; border: 3px solid var(--form-ground); }
+  .phones { gap: 12px 16px; }
+  .phones input { padding: 0 16px; }
+  .row.row-where { grid-template-columns: 1fr; }
+}
+/* A form column wide enough for Your terminal and Website side by side, and
+   for the three phone fields in one row. */
+@container (min-width: 505px) {
+  .row.row-where { grid-template-columns: 224px minmax(0, 1fr); gap: 12px; }
+  .row-where .dropdown-button { padding: 0 18px 0 20px; }
+  .row-where input { padding: 0 20px; }
+}
+@container (min-width: 474px) {
+  .fit-row { margin-top: -4px; }   /* one line: the links sit just under the fields */
+}
+.action-msg { margin-bottom: 12px; font-size: var(--fs); color: var(--ink); font-weight: 600; line-height: 1.4; }
+.action-msg:not(.is-live) { display: none; }
+/* The amount: the card count as a big figure, set by a minus/plus stepper
+   that sits with Add to cart. */
+.qty-figure {
+  margin: 0 0 12px;
+  font: 900 var(--qty-size, 64px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.qty-num { display: inline-block; }
+.order { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.stepper {
+  display: inline-flex; align-items: center; flex: none;
+  height: var(--field-h);
+  padding: 1px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round);
+  background: var(--tile);
+  color: var(--ink);
+}
+.step {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; flex: none;
+  padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.step .icon { width: 20px; height: 20px; stroke-width: 2.4; }
+.step:hover { background: var(--ground); }
+.step:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.step[aria-disabled="true"] { color: #8A8F96; background: transparent; cursor: default; }
+.step-value { min-width: 5.6em; padding: 0 12px; text-align: center; font-size: var(--fs); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border-radius: var(--round);
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.btn-primary {
+  flex: 1 0 auto;
+  min-height: var(--field-h);
+  padding: 0 var(--field-pad);
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  background: var(--red);
+  color: var(--white);
+  border: 0;
+}
+.btn-primary:hover { background: var(--red-deep); }
+.btn-primary:active { background: #8F181D; }
+
+/* ---------- Footer ----------
+   Narrow screens: the full footer under the form (below). A wide laptop
+   window: the same footer as one slim band under the two columns, so the
+   page still fills the window without scrolling. Shorter or narrower desktop
+   windows leave it out, so the card and form keep their room. */
+.store-footer { display: none; }
+@media (min-width: 1100px) and (min-height: 700px) {
+  .store-footer {
+    display: flex; align-items: center; gap: 0 40px;
+    padding: 14px max(clamp(16px, 4.4vw, 64px), calc((100vw - 1312px) / 2));
+    background: var(--night); color: var(--white);
+  }
+  .store-footer img { display: block; height: 24px; width: auto; }
+  .store-footer p { font-size: 15px; color: var(--white); white-space: nowrap; }
+  .store-footer .ft-tag { font: 800 18px/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; }
+  .store-footer p:last-child { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipper, .card-shadow, .dropdown-chevron, .seg span, .btn, input { transition: none; }
+}
+
+/* ---------- Mid widths ---------- */
+/* 761px and up: the title grows with the window's width only, never its height. */
+@media (min-width: 761px) {
+  .viewer-head h1 { font-size: clamp(28px, 1.6vw + 12px, 36px); }
+}
+@media (max-width: 1180px) {
+  .panel, .actionbar { padding-right: 28px; }
+  .type-field { width: min(320px, 100%); }
+}
+
+/* Short windows (a laptop in the demo shell gets about 1280 by 720, a small
+   one about 1280 by 600): the title and Card type share one compact row and
+   the card keeps the stage. */
+@media (max-height: 860px) and (min-width: 761px) {
+  .stage { --stage-pad-top: 16px; --stage-pad-bottom: 34px; --stage-pad-x: 32px; }
+  .viewer-head { align-items: center; flex-wrap: nowrap; padding: 16px var(--s4) 4px; }
+  .viewer-head h1 { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+  .type-field { display: flex; align-items: center; gap: 12px; width: auto; flex: none; }
+  .type-field > legend { float: left; margin: 0; white-space: nowrap; }
+  .type-field .segmented { width: 300px; }
+  .viewer-controls { padding-block: 2px 16px; }
+}
+@media (max-height: 860px) and (max-width: 1180px) and (min-width: 761px) {
+  .viewer-head { flex-wrap: wrap; row-gap: 8px; }
+}
+@media (max-height: 660px) and (min-width: 761px) {
+  :root { --field-h: 44px; }
+  .viewer-head { padding-top: 8px; padding-bottom: 2px; }
+  .type-field .segmented { width: 288px; }
+  .viewer-controls { padding-block: 0 8px; }
+  .actionbar { padding-block: 12px; }
+}
+
+/* 761px and up: every column uses the height it is given.
+   Viewer: the card and Front/Back sit together as one group a little above
+   the middle of the space under the title, and the card takes the largest
+   size that space allows (up to --card-max), so a taller window gives a
+   larger card instead of empty ground below it.
+   Form side: the fields and the order block are one block centred in the
+   column, and the gaps between them open up with the window height. */
+@media (min-width: 761px) {
+  :root { --gap-y: clamp(14px, 12vh - 72px, 48px); --qty-size: clamp(44px, 7.4vh, 76px); }
+  .workspace { grid-template-rows: minmax(0, 1fr); }
+  .viewer { grid-row: 1; grid-template-rows: auto minmax(0, 1fr); }
+  .preview {
+    container-type: size;
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 2fr);
+  }
+  .preview > .stage { grid-row: 2; container-type: normal; }
+  .preview > .viewer-controls { grid-row: 3; }
+  .preview > .status { grid-row: 2; }
+  .card-wrap {
+    width: min(var(--card-max),
+               100cqw - 2 * var(--stage-pad-x),
+               (100cqh - var(--stage-pad-top) - var(--stage-pad-bottom) - 72px) * 1.75);
+  }
+  .side {
+    grid-column: 2; grid-row: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 0; min-width: 0;
+    background: var(--form-bg, var(--stage-bg));
+  }
+  .panel { flex: 0 1 auto; }
+  .actionbar { flex: none; padding-top: var(--gap-y); }
+  .group + .group, .phones-field { margin-top: var(--gap-y); }
+  /* The title starts on the header's gutter (the store header's --edge). */
+  .viewer-head { padding-left: max(clamp(16px, 4.4vw, 64px), calc((100vw - 1312px) / 2)); }
+}
+
+/* ---------- Narrow screens: header, card, form, actions, footer ---------- */
+@media (max-width: 760px) {
+  body { height: auto; display: block; overflow: visible; overflow-x: hidden; }
+  .workspace { display: block; }
+  /* The viewer's parts join the page flow so the preview can stay pinned to
+     the top of the screen while the form scrolls underneath it. */
+  .viewer { display: contents; }
+  .viewer-head { background: var(--stage-bg); }
+  .preview {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-rows: auto auto auto;
+    background: var(--stage-bg);
+    overflow: hidden;
+    overflow: clip;
+  }
+  .stage {
+    container-type: normal;
+    display: block;
+    padding: 12px 16px 14px;
+  }
+  .card-wrap { width: min(100%, 60svh); margin: 0 auto; }
+  .viewer-controls { padding: 0 16px 12px; }
+  .status { grid-row: 3; padding: 0 16px 12px; }
+  .status:empty { display: none; }
+  /* A field that takes focus scrolls clear of the pinned preview and the bar. */
+  .panel input, .panel .dropdown-button, .panel button { scroll-margin-top: 300px; scroll-margin-bottom: 96px; }
+  .panel { display: block; overflow: visible; padding: 24px 16px 0; }
+  .panel > form { padding-bottom: 24px; }
+  .row, .row.row-where { grid-template-columns: 1fr; }
+  .viewer-head { padding: 24px 16px 0; display: block; }
+  .type-field { width: 100%; margin-top: 20px; }
+  .viewer-head h1 { font-size: 36px; }
+  .phones { grid-template-columns: 1fr; }
+  /* Quantity and Add to cart stay pinned to the foot of the screen. */
+  .actionbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin-top: -20px;
+    padding: 16px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--form-ground);   /* solid from the top edge: fields scroll fully under it */
+  }
+  .action-msg { margin-bottom: 8px; }
+  .order { flex-wrap: nowrap; gap: 12px; }
+  .btn-primary { flex: 1 1 auto; min-width: 0; padding: 0 16px; }
+  .store-footer {
+    display: block;
+    background: var(--night);
+    color: var(--white);
+    padding: 32px 16px 36px;
+  }
+  .store-footer img { display: block; height: 28px; width: auto; }
+  .store-footer p { margin-top: 14px; font-size: 17px; color: var(--white); }
+  .store-footer .ft-tag { font: 800 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; }
+}
+
+/* A browser pane between 600 and 860 wide: the Front/Back switch sits
+   beside the card, so the pinned preview stays short. */
+@media (min-width: 600px) and (max-width: 760px) {
+  .preview { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; }
+  .preview > .stage { grid-row: 1; grid-column: 1; padding-right: 0; }
+  .preview > .viewer-controls { grid-row: 1; grid-column: 2; padding: 0 16px 0 24px; }
+  .preview > .status { grid-row: 2; grid-column: 1 / -1; }
+  .viewer-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; padding-top: 20px; }
+  .viewer-head h1 { flex: 1 0 auto; }
+  .type-field { display: flex; align-items: center; gap: 12px; width: auto; max-width: none; margin-top: 0; }
+  .type-field > legend { float: left; margin: 0; white-space: nowrap; }
+  .type-field .segmented { width: 300px; }
+  .card-wrap { width: min(100%, 60svh); }
+  .panel input, .panel .dropdown-button, .panel button { scroll-margin-top: 250px; }
+}
+
+/* ---------- Phone: the sizes tuned in an earlier round stay as they were ---------- */
+@media (max-width: 760px) {
+  :root { --fs: 17px; --fs-label: 16px; --fs-btn: 19px; --field-pad: 20px; }
+  .viewer-head h1 { font-size: 44px; }
+  .group h2 { font-size: 18px; }
+}
+@media (max-width: 760px) {
+  .side { display: contents; }
+  :root { --qty-size: 30px; }
+  .qty-figure { margin-bottom: 8px; }
+  .phones-field { margin-top: var(--s3); }
+}

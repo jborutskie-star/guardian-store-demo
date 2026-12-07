@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One bill a month</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="store.css">
+<style>
+  /* One bill a month: the story on the left, the bill itself on the right. */
+  .page {
+    display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 760px);
+    justify-content: space-between; gap: var(--s5) var(--s6);
+    padding-block: var(--s6) var(--s7);
+  }
+  .story { align-self: start; position: sticky; top: var(--s5); }
+  .story h1 { font-size: clamp(48px, 1.6rem + 3vw, 76px); }
+  .story-lede { margin-top: var(--s3); font-size: var(--t-lede); line-height: 1.5; }
+  .steps { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; gap: var(--s4); }
+  .steps li { padding-top: var(--s3); border-top: 1px solid var(--rule); line-height: 1.55; }
+  .steps strong { display: block; margin-bottom: 4px; font-size: 20px; line-height: 1.3; }
+  .steps p + p { margin-top: var(--s1); }
+
+  /* Above the sheet: the switch, the email line, Print */
+  .sheet-col { min-width: 0; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+  /* The standard choice buttons: two separate rounded buttons, the chosen one filled. */
+  .switch label { padding: 0 22px; }
+  .mailline { display: flex; align-items: flex-start; gap: 10px; margin-top: var(--s3); }
+  .mailline .icon { margin-top: 3px; }
+  .mailline b { font-weight: 700; }
+
+  /* The sheet of paper */
+  .paper {
+    margin-top: var(--s3); background: #fff; padding: 56px 56px 48px;
+    box-shadow: 0 1px 2px rgba(11, 12, 14, .08), 0 10px 30px rgba(11, 12, 14, .10), 0 30px 60px -20px rgba(11, 12, 14, .14);
+    animation: settle 260ms cubic-bezier(.2, .7, .2, 1);
+  }
+  @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+  .paper-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3); }
+  .paper-logo { width: 220px; }
+  .paper-kind { text-align: right; font-weight: 700; line-height: 1.4; }
+  .sample { margin-top: var(--s4); color: var(--ink); font-weight: 700; }
+  .paper h2 { margin-top: var(--s2); font-size: clamp(40px, 1.4rem + 2vw, 60px); }
+  .paper-lede { margin-top: var(--s2); font-size: var(--t-lede); }
+  .due {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s1) var(--s3);
+    margin-top: var(--s4); padding-block: var(--s3); border-block: 1px solid var(--ink);
+  }
+  .due-label { font-weight: 700; font-size: 18px; }
+  .due-label span { display: block; font-weight: 400; font-size: 16px; }
+  .due-fig { font: 900 clamp(48px, 1.6rem + 2.6vw, 72px)/1 var(--display); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+
+  .paper h3 { margin-top: var(--s5); }
+  .cos { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+  .cos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s3); padding-block: 14px; border-bottom: 1px solid var(--rule); }
+  .cos .co { font-weight: 700; }
+  .cos .amt { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .cos .what { grid-column: 1; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  .grand { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding-top: var(--s3); border-top: 3px solid var(--ink); margin-top: -1px; }
+  .grand-label { font: 900 30px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  .grand-fig { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* The VP's one-page summary */
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin: var(--s4) 0 0; padding-block: var(--s3); border-block: 1px solid var(--ink); }
+  .facts div { display: grid; gap: 4px; align-content: end; }
+  .facts dt { font-weight: 600; }
+  .facts dd { margin: 0; font: 900 40px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .bars { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+  .bars li { display: grid; grid-template-columns: 9.5em minmax(40px, 1fr) max-content; align-items: center; gap: var(--s2); min-height: 48px; border-bottom: 1px solid var(--rule); }
+  .bars .item { font-weight: 600; }
+  .bars .track { height: 8px; background: var(--ground-2); }
+  .bars .fill { display: block; height: 100%; background: var(--ink); }
+  .bars .fig { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .brief { margin-top: var(--s4); font-size: 18px; line-height: 1.55; }
+
+  /* Tablet and phone: the story on top, the sheet below */
+  @media (max-width: 1060px) {
+    .page { grid-template-columns: minmax(0, 1fr); }
+    .story { position: static; max-width: 640px; }
+  }
+  @media (max-width: 760px) {
+    .page { padding-block: var(--s5) var(--s6); }
+    .story h1 { font-size: 52px; }
+    .switch { width: 100%; }
+    .switch label { flex: 1 1 0; padding: 0 8px; text-align: center; line-height: 1.2; font-size: 15px; white-space: nowrap; }
+    .paper-top { flex-direction: column; gap: var(--s2); }
+    .paper-kind { text-align: left; }
+    .tools .btn { width: 100%; }
+    .paper { margin-inline: calc(-1 * var(--gutter) + 8px); padding: 28px 20px 28px; }
+    .paper-logo { width: 160px; }
+    .paper-kind { font-size: 15px; }
+    .due-fig { font-size: 52px; }
+    .cos .what { font-size: 15px; }
+    .facts { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+    .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
+    .facts dd { font-size: 32px; }
+    .bars li { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 8px; row-gap: 8px; padding: 10px 0 14px; }
+    .bars .track { grid-row: 2; grid-column: 1 / -1; }
+  }
+
+  /* Print: the sheet showing on screen, alone, black on white */
+  @media print {
+    @page { size: letter; margin: 0.6in; }
+    body { background: #fff; font-size: 11pt; }
+    .skip, .report-bar, .story, .tools, .mailline { display: none !important; }
+    .wrap, .page { display: block; max-width: none; padding: 0; }
+    .paper { margin: 0; padding: 0; box-shadow: none; animation: none; }
+    .cos li, .bars li { break-inside: avoid; }
+    .cos li { padding-block: 7pt; }
+    .paper h3 { margin-top: 18pt; }
+    .sample, .cos .what { color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the bill</a>
+<header class="report-bar">
+  <a class="store-logo" href="../index.html#home" data-demo-step="home"><img src="assets/guardian-wide-on-dark.png" alt="Guardian Fleet Services" width="1600" height="220"></a>
+</header>
+
+<main id="main" class="wrap page">
+  <div class="story">
+    <h1>One bill a month</h1>
+    <ul class="steps">
+      <li><strong>All month</strong><p>Nobody pays at checkout.</p></li>
+      <li><strong>On the first of the month</strong><p>A small program adds it all up.</p></li>
+      <li><strong>In the inbox</strong><p>Accounting gets one email with one bill. Each company has its own section.</p></li>
+      <li><strong>On paper</strong><p>The bill is a PDF.</p></li>
+    </ul>
+  </div>
+
+  <div class="sheet-col">
+    <div class="tools">
+      <fieldset class="choices switch">
+        <legend class="visually-hidden">Show</legend>
+        <label><input type="radio" name="sheet" value="bill" checked>Bill for accounting</label>
+        <label><input type="radio" name="sheet" value="summary">Summary for the VP</label>
+      </fieldset>
+      <button class="btn quiet" type="button" id="print"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>Print</button>
+    </div>
+    <p class="mailline" id="mailline" aria-live="polite"></p>
+
+    <article class="paper" id="bill" aria-label="Sample bill for accounting">
+      <div class="paper-top">
+        <img class="paper-logo" src="assets/guardian-wide-on-light.png" alt="Guardian Fleet Services" width="1600" height="220">
+        <p class="paper-kind">Monthly bill<br>Issued November 1, 2026</p>
+      </div>
+      <p class="sample">Sample month. Sample figures for this demo, not Guardian's real spending.</p>
+      <h2>October 2026</h2>
+      <div class="due">
+        <p class="due-label">Amount due<span>Pay within 30 days, by December 1, 2026</span></p>
+        <p class="due-fig" id="due"></p>
+      </div>
+      <h3>By company</h3>
+      <ul class="cos" id="cos"></ul>
+      <div class="grand"><span class="grand-label">Total</span><span class="grand-fig" id="grand"></span></div>
+    </article>
+
+    <article class="paper" id="summary" aria-label="Sample summary for the VP" hidden>
+      <div class="paper-top">
+        <img class="paper-logo" src="assets/guardian-wide-on-light.png" alt="Guardian Fleet Services" width="1600" height="220">
+        <p class="paper-kind">Monthly summary<br>Sent November 1, 2026</p>
+      </div>
+      <p class="sample">Sample month. Sample figures for this demo, not Guardian's real spending.</p>
+      <h2>October 2026</h2>
+      <dl class="facts" id="facts"></dl>
+      <p class="brief" id="brief"></p>
+      <h3>Clothing and gear, most ordered</h3>
+      <ul class="bars" id="top"></ul>
+      <h3>Printed items</h3>
+      <ul class="bars" id="printed"></ul>
+    </article>
+  </div>
+</main>
+
+<script>
+// Sample October orders and amounts, the same figures as the earlier invoice page. Demo figures only.
+// Each line: company, item, packs, units per pack.
+const LINES = [
+  ['Ace Wrecker', "Women's polo", 12, 1], ['Ace Wrecker', "Men's polo", 24, 1], ['Ace Wrecker', 'Business cards', 3, 1000], ['Ace Wrecker', 'Cap', 18, 1], ['Ace Wrecker', 'Hoodie', 10, 1], ['Ace Wrecker', 'Decals', 2, 100],
+  ['A Superior', 'Work shirt', 16, 1], ['A Superior', 'Business cards', 2, 1000], ['A Superior', 'Beanie', 12, 1],
+  ['Alligator', "Men's polo", 20, 1], ['Alligator', 'Quarter zip', 8, 1], ['Alligator', 'Travel mug', 24, 1], ['Alligator', 'Business cards', 2, 1000],
+  ["Crockett's", 'Work shirt', 22, 1], ["Crockett's", 'Cap', 14, 1], ["Crockett's", 'Pens', 1, 500],
+  ['Emerald', "Women's polo", 6, 1], ['Emerald', 'Business cards', 1, 1000],
+  ["Howard's", 'Hoodie', 12, 1], ["Howard's", "Men's polo", 18, 1], ["Howard's", 'Decals', 3, 100],
+  ["Mosby's", 'Fleece vest', 8, 1], ["Mosby's", 'Work shirt', 30, 1], ["Mosby's", 'Business cards', 2, 1000],
+  ["Sapp's", "Men's polo", 26, 1], ["Sapp's", 'Cap', 20, 1], ["Sapp's", 'Tumbler', 12, 1], ["Sapp's", 'Business cards', 4, 1000],
+  ["Chub's", 'Work shirt', 28, 1], ["Chub's", 'Hoodie', 14, 1], ["Chub's", 'Business cards', 2, 1000], ["Chub's", 'Pens', 1, 250],
+  ["Dad's Towing", "Men's polo", 12, 1], ["Dad's Towing", 'Beanie', 10, 1], ["Dad's Towing", 'Decals', 2, 100],
+  ['Parker', 'Quarter zip', 6, 1], ['Parker', 'Business cards', 1, 1000],
+  ['Roberts Heavy Duty', 'Work shirt', 36, 1], ['Roberts Heavy Duty', 'Fleece vest', 10, 1], ['Roberts Heavy Duty', 'Cap', 24, 1], ['Roberts Heavy Duty', 'Business cards', 3, 1000],
+  ['Suburban', "Women's polo", 8, 1], ['Suburban', "Men's polo", 16, 1], ['Suburban', 'Tote bag', 20, 1],
+  ['West Nashville', 'Hoodie', 18, 1], ['West Nashville', 'Cap', 12, 1], ['West Nashville', 'Business cards', 2, 1000],
+  ['B&W', "Men's polo", 14, 1], ['B&W', 'Work shirt', 20, 1], ['B&W', 'Business cards', 2, 1000],
+  ['Euless B&B', 'Cap', 16, 1], ['Euless B&B', 'Notebook', 15, 1],
+  ['Isaacs Wrecker', 'Work shirt', 32, 1], ['Isaacs Wrecker', "Women's polo", 6, 1], ['Isaacs Wrecker', 'Quarter zip', 10, 1], ['Isaacs Wrecker', 'Business cards', 3, 1000], ['Isaacs Wrecker', 'Decals', 4, 100],
+  ['Pro-Tow', "Men's polo", 22, 1], ['Pro-Tow', 'Beanie', 12, 1], ['Pro-Tow', 'Pens', 1, 250],
+  ['Guardian Fleet Services', "Women's polo", 10, 1], ['Guardian Fleet Services', "Men's polo", 14, 1], ['Guardian Fleet Services', 'Business cards', 5, 1000], ['Guardian Fleet Services', 'Pens', 2, 500], ['Guardian Fleet Services', 'Tote bag', 30, 1], ['Guardian Fleet Services', 'Tumbler', 24, 1],
+  ['American Recycling', 'Work shirt', 18, 1], ['American Recycling', 'Business cards', 1, 1000],
+  ['Iron Cat Hydraulics', 'Work shirt', 14, 1], ['Iron Cat Hydraulics', 'Cap', 10, 1], ['Iron Cat Hydraulics', 'Business cards', 2, 1000],
+  ['Iron Cat Parts & Service', 'Hoodie', 8, 1], ['Iron Cat Parts & Service', 'Business cards', 1, 1000],
+].map(([company, item, packs, size]) => ({ company, item, packs, size, units: packs * size }));
+const AMOUNTS = {
+  'Ace Wrecker': 2840, 'A Superior': 1180, 'Alligator': 1610, "Crockett's": 1240, 'Emerald': 390,
+  "Howard's": 1350, "Mosby's": 1520, "Sapp's": 1930,
+  "Chub's": 1580, "Dad's Towing": 690, 'Parker': 310, 'Roberts Heavy Duty': 2460, 'Suburban': 1120, 'West Nashville': 1090,
+  'B&W': 1150, 'Euless B&B': 470, 'Isaacs Wrecker': 2210, 'Pro-Tow': 1060,
+  'Guardian Fleet Services': 2370,
+  'American Recycling': 560, 'Iron Cat Hydraulics': 880, 'Iron Cat Parts & Service': 350,
+};
+const PRINTED = ['Business cards', 'Pens', 'Decals'];
+
+const fmt = n => n.toLocaleString('en-US');
+const money = n => '$' + fmt(n);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const plural = (word, n) => {
+  const w = word.toLowerCase();
+  return n === 1 || w.endsWith('s') ? w : w + 's';
+};
+const qty = l => fmt(l.units) + ' ' + plural(l.item, l.units);
+const total = Object.values(AMOUNTS).reduce((a, b) => a + b, 0);
+
+// The bill: one section per company, A to Z, each with its subtotal
+const companies = Object.keys(AMOUNTS).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+document.getElementById('cos').innerHTML = companies.map(c => {
+  const what = LINES.filter(l => l.company === c).map(qty).join(', ');
+  return `<li><span class="co">${esc(c)}</span><span class="amt">${money(AMOUNTS[c])}</span><span class="what">${esc(what)}</span></li>`;
+}).join('');
+document.getElementById('due').textContent = money(total);
+document.getElementById('grand').textContent = money(total);
+
+// The summary
+function byItem(filter) {
+  const m = {};
+  LINES.filter(filter).forEach(l => { const t = m[l.item] || (m[l.item] = { item: l.item, units: 0 }); t.units += l.units; });
+  return Object.values(m).sort((a, b) => b.units - a.units);
+}
+function bars(el, list) {
+  const max = list[0].units;
+  el.innerHTML = list.map(i => `<li><span class="item">${esc(i.item)}</span><span class="track" aria-hidden="true"><span class="fill" style="width:${(i.units / max * 100).toFixed(1)}%"></span></span><span class="fig">${fmt(i.units)} ${plural(i.item, i.units)}</span></li>`).join('');
+}
+const wear = byItem(l => !PRINTED.includes(l.item));
+const printed = byItem(l => PRINTED.includes(l.item));
+const pieces = wear.reduce((a, i) => a + i.units, 0);
+const topSpend = companies.reduce((a, b) => (AMOUNTS[b] > AMOUNTS[a] ? b : a));
+const cards = printed.find(i => i.item === 'Business cards');
+document.getElementById('facts').innerHTML =
+  `<div><dt>Spent</dt><dd>${money(total)}</dd></div>` +
+  `<div><dt>Companies ordering</dt><dd>${companies.length}</dd></div>` +
+  `<div><dt>Clothing and gear</dt><dd>${fmt(pieces)}</dd></div>`;
+document.getElementById('brief').textContent =
+  `The ${wear[0].item.toLowerCase()} was ordered most, ${fmt(wear[0].units)} of them. ` +
+  `${topSpend} spent the most of any company, ${money(AMOUNTS[topSpend])}. ` +
+  `Business cards came to ${fmt(cards.units)} cards.`;
+bars(document.getElementById('top'), wear.slice(0, 6));
+bars(document.getElementById('printed'), printed);
+
+// The switch. ?sheet=summary opens on the VP's summary.
+const MAIL = {
+  bill: '<b>Emailed November 1 to accounting.</b> Attached: October 2026 bill.pdf',
+  summary: '<b>Emailed November 1 to the VP.</b> Attached: October 2026 summary.pdf',
+};
+const icon = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3z"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>';
+function show(which) {
+  document.getElementById('bill').hidden = which !== 'bill';
+  document.getElementById('summary').hidden = which !== 'summary';
+  document.getElementById('mailline').innerHTML = icon + '<span>' + MAIL[which] + '</span>';
+  document.querySelector(`input[name="sheet"][value="${which}"]`).checked = true;
+}
+document.querySelectorAll('input[name="sheet"]').forEach(r => r.addEventListener('change', () => show(r.value)));
+show(new URLSearchParams(location.search).get('sheet') === 'summary' ? 'summary' : 'bill');
+document.getElementById('print').addEventListener('click', () => window.print());
+</script>
+<script src="../demo-links.js"></script>
+</body>
+</html>

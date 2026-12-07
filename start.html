@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian company store walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Public+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0B0C0E;
+    --red: #DE2424;
+    --red-deep: #AE1E24;
+    --display: "Oswald", "Arial Narrow", sans-serif;
+    --sans: "Public Sans", system-ui, sans-serif;
+    --pad: clamp(16px, 4.4vw, 72px);
+    --col: 46vw;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--night); color: #fff; font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--red-deep); color: #fff; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  .cover { display: grid; grid-template-columns: var(--col) 1fr; height: 100vh; height: 100svh; min-height: 520px; }
+  .copy { display: flex; flex-direction: column; padding: clamp(28px, 6vh, 64px) var(--pad); min-width: 0; }
+  .logo { display: block; width: clamp(180px, 15vw, 240px); height: auto; }
+  .body { margin-top: auto; }
+  h1 {
+    margin: 0; text-transform: uppercase; letter-spacing: -0.005em; line-height: 0.94; font-weight: 900; font-family: var(--display);
+    font-size: min(calc((var(--col) - 2 * var(--pad)) / 4.35), calc((100svh - 330px) / 2.85), 210px);
+  }
+  h1 span { display: block; white-space: nowrap; }
+  .lede { margin: clamp(18px, 3vh, 28px) 0 0; max-width: 32ch; font-size: clamp(18px, 1.45vw, 21px); line-height: 1.45; }
+  .start {
+    display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(20px, 3.4vh, 32px); min-height: 48px; padding: 0 24px;
+    background: var(--red); color: #fff; font: 700 17px/1.2 var(--sans); text-decoration: none; border-radius: 999px;
+  }
+  .start:hover { background: var(--red-deep); }
+  .start svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+  .photo { min-width: 0; overflow: hidden; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  @media (max-aspect-ratio: 16/10) { .photo img { object-position: 18% 60%; } }
+
+  @media (max-width: 720px) {
+    :root { --col: 100vw; }
+    .cover { grid-template-columns: 1fr; grid-template-rows: 34svh auto; height: auto; min-height: 100svh; }
+    .photo { order: -1; }
+    .photo img { object-position: 22% 62%; }
+    .copy { padding-top: 24px; padding-bottom: 32px; }
+    .body { margin-top: 36px; }
+    h1 { font-size: min(calc((100vw - 2 * var(--pad)) / 4.35), 104px); }
+    .lede { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .start { transition: background-color .12s; }
+  }
+</style>
+</head>
+<body>
+<main class="cover">
+  <div class="copy">
+    <img class="logo" src="01 - Homepage directions/assets/logo/guardian-wide-on-dark.png" alt="Guardian Fleet Services" width="1600" height="220">
+    <div class="body">
+      <h1><span>Guardian</span> <span>company</span> <span>store</span></h1>
+      <a class="start" href="index.html#signin" data-demo-step="signin">Start the walkthrough<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <div class="photo"><img src="01 - Homepage directions/assets/photos/m100-rotator.webp" alt="A Guardian heavy rotator wrecker parked outside the shop" width="1440" height="1080"></div>
+</main>
+<script src="demo-links.js"></script>
+</body>
+</html>
