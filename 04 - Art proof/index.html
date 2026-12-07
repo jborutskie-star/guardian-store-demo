@@ -4,59 +4,135 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guardian art proof</title>
+<title>Guardian art proofs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  body { margin: 0; background: #fff; }
-  main { max-width: 1280px; margin: 0 auto; }
-  img { display: block; width: 100%; height: auto; }
-  img + img { margin-top: 24px; }
-  h2 { margin: 0; padding: 48px 24px 20px; font: 700 28px/1.2 "Public Sans", system-ui, sans-serif; color: #111214; }
-  main > h2:first-child { padding-top: 24px; }
-  @media (max-width: 760px) { h2 { padding-inline: 16px; font-size: 22px; } }
+  /* Art proofs, sorted into categories: apparel (V2, December 7, 2026) and promotional items (December 3, 2026).
+     The overview shows one tile per category; a tile opens only that category's pages. */
+  :root { --ink: #111214; --ink-2: #3A3D41; --rule: #D7D9DC; --hover: #F1F2F3; --pad: clamp(16px, 3vw, 32px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.45 "Public Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px var(--pad) 64px; }
+
+  h1 { margin: 0; font: 700 clamp(30px, 4vw, 44px)/1 "Oswald", "Arial Narrow", sans-serif; text-transform: uppercase; }
+  .tabs { display: flex; gap: 4px; margin: 20px 0 28px; border-bottom: 1px solid var(--rule); }
+  .tabs button {
+    position: relative; height: 48px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+    color: var(--ink-2); font-size: 17px; font-weight: 600;
+  }
+  .tabs button:hover { color: var(--ink); background: var(--hover); }
+  .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; }
+  .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
+  .tile { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .tile img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 42%; border: 1px solid var(--rule); }
+  .tile:hover img { border-color: var(--ink-2); }
+  .tile .name { display: block; margin-top: 12px; font-size: 18px; font-weight: 700; }
+  .tile .count:empty { display: none; }
+  .tile .count { display: block; margin-top: 2px; color: var(--ink-2); font-size: 15px; }
+
+  .back { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 8px; margin: 0 0 8px -8px; border: 0; background: none; font-weight: 600; cursor: pointer; }
+  .back:hover { background: var(--hover); }
+  svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+  h2 { margin: 0 0 24px; font: 700 clamp(26px, 3vw, 34px)/1.1 "Oswald", "Arial Narrow", sans-serif; text-transform: uppercase; }
+  .pages img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+  .pages img + img { margin-top: 24px; }
+  .next {
+    display: inline-flex; align-items: center; gap: 10px; height: 48px; margin-top: 32px; padding: 0 20px;
+    border: 0; border-radius: 3px; background: var(--ink); color: #fff; font-weight: 600; cursor: pointer;
+  }
+  .next:hover { background: #2B2E33; }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 24px 12px; }
+    .tile .name { font-size: 16px; }
+    .tile .count { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h2>Apparel</h2>
-  <img src="apparel/page-01.jpg" width="1600" height="1237" alt="Apparel proof, Polo/Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-02.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Polo/Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-03.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Polo/Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-04.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Shirts/DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-05.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Shirts/DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-06.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Shirts/DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-07.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Hats: good, better and best options with the Guardian logo">
-  <img src="apparel/page-08.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Hoodies/DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-09.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, ZipUps/Hoodie-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-10.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Hoodies/DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-11.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Hoodies/DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-12.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Hoodies-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-13.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Jacket-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-14.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Jacket-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-15.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Jacket-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-16.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Beanie-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-17.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Beanie-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-18.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, Beanie-Embroidery: good, better and best options with the Guardian logo">
-  <img src="apparel/page-19.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, High Vis- DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-20.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, High Vis- DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-21.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, High Vis- DTF: good, better and best options with the Guardian logo">
-  <img src="apparel/page-22.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, ¼ ZIPS: good, better and best options with the Guardian logo">
-  <img src="apparel/page-23.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, ¼ ZIPS: good, better and best options with the Guardian logo">
-  <img src="apparel/page-24.jpg" width="1600" height="1237" loading="lazy" alt="Apparel proof, ¼ ZIPS: good, better and best options with the Guardian logo">
-  <h2>Promotional items</h2>
-  <img src="pages/page-01.jpg" width="1600" height="1236" alt="Air freshener proof: five options, winged logo shapes and truck shapes">
-  <img src="pages/page-02.jpg" width="1600" height="1236" loading="lazy" alt="Keychain proof: metal truck, PVC winged logo and acrylic tow truck">
-  <img src="pages/page-03.jpg" width="1600" height="1236" loading="lazy" alt="Soft enamel pin proof: winged logo pins and truck pins on a denim jacket">
-  <img src="pages/page-04.jpg" width="1600" height="1236" loading="lazy" alt="Hand sanitizer proof: black and white spray cards with the Guardian logo">
-  <img src="pages/page-05.jpg" width="1600" height="1236" loading="lazy" alt="Sticky notes proof: three pad designs">
-  <img src="pages/page-06.jpg" width="1600" height="1236" loading="lazy" alt="Koozie proof: four can cooler options">
-  <img src="pages/page-07.jpg" width="1600" height="1236" loading="lazy" alt="Tote bag proof: four designs, each with a flat layout and a mockup">
-  <img src="pages/page-08.jpg" width="1600" height="1236" loading="lazy" alt="Drawstring backpack proof: three options">
-  <img src="pages/page-09.jpg" width="1600" height="1236" loading="lazy" alt="Straw hat proof: options 1 to 3 with printed under-brims">
-  <img src="pages/page-10.jpg" width="1600" height="1236" loading="lazy" alt="Straw hat proof: options 4 and 5 with printed under-brims">
-  <img src="pages/page-11.jpg" width="1600" height="1236" loading="lazy" alt="Pen proof: red, black and white click pens">
-  <img src="pages/page-12.jpg" width="1600" height="1236" loading="lazy" alt="Tent proof option 1: black canopy, flag, table cover and banners">
-  <img src="pages/page-13.jpg" width="1600" height="1236" loading="lazy" alt="Tent proof option 2: white canopy, flag, table cover and banners">
-  <img src="pages/page-14.jpg" width="1600" height="1236" loading="lazy" alt="Tent proof option 3: black canopy with red trim, flag, table cover and banners">
+  <h1>Art proofs</h1>
+  <div class="tabs" role="tablist" aria-label="Art proofs">
+    <button type="button" role="tab" id="tab-apparel" data-set="apparel">Apparel</button>
+    <button type="button" role="tab" id="tab-promo" data-set="promo">Promotional items</button>
+  </div>
+
+  <section id="overview" role="tabpanel"><ul class="grid" id="grid"></ul></section>
+
+  <section id="category" hidden>
+    <button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span id="backName"></span></button>
+    <h2 id="catName"></h2>
+    <div class="pages" id="pages"></div>
+    <button type="button" class="next" id="next"><span id="nextName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </section>
 </main>
+
+<script>
+// Each category: [id, name, page numbers]. Apparel pages live in apparel/, promotional items in pages/.
+const SETS = {
+  apparel: { name: 'Apparel', dir: 'apparel', h: 1237, cats: [
+    ['polos', 'Polos', [1, 2, 3]],
+    ['tees', 'T-shirts', [4, 5, 6]],
+    ['hats', 'Hats', [7]],
+    ['hoodies', 'Hoodies and sweatshirts', [8, 9, 10, 11, 12]],
+    ['jackets', 'Jackets', [13, 14, 15]],
+    ['beanies', 'Beanies', [16, 17, 18]],
+    ['hivis', 'High visibility', [19, 20, 21]],
+    ['zips', 'Quarter-zips', [22, 23, 24]] ] },
+  promo: { name: 'Promotional items', dir: 'pages', h: 1236, cats: [
+    ['fresheners', 'Air fresheners', [1]],
+    ['keychains', 'Keychains', [2]],
+    ['pins', 'Pins', [3]],
+    ['sanitizer', 'Hand sanitizer', [4]],
+    ['notes', 'Sticky notes', [5]],
+    ['koozies', 'Koozies', [6]],
+    ['totes', 'Tote bags', [7]],
+    ['drawstring', 'Drawstring bags', [8]],
+    ['strawhats', 'Straw hats', [9, 10]],
+    ['pens', 'Pens', [11]],
+    ['tents', 'Event tents', [12, 13, 14]] ] },
+};
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const count = (set, c) => set === 'apparel' && c[2].length === 3 ? 'Good, better, best' : c[2].length === 1 ? '' : c[2].length + ' pages';
+
+function render() {
+  const [setId = 'apparel', catId] = location.hash.slice(1).split('/');
+  const set = SETS[setId] || SETS.apparel, key = SETS[setId] ? setId : 'apparel';
+  document.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.set === key)));
+  const i = set.cats.findIndex(c => c[0] === catId);
+  $('overview').hidden = i >= 0;
+  $('category').hidden = i < 0;
+  if (i < 0) {
+    $('grid').innerHTML = set.cats.map(c =>
+      `<li><button type="button" class="tile" data-cat="${c[0]}"><img src="thumbs/${set.dir}-page-${pad(c[2][0])}.jpg" alt="" width="720" height="557" loading="lazy">` +
+      `<span class="name">${c[1]}</span><span class="count">${count(key, c)}</span></button></li>`).join('');
+    return;
+  }
+  const c = set.cats[i], nxt = set.cats[(i + 1) % set.cats.length];
+  $('backName').textContent = 'All ' + set.name.toLowerCase();
+  $('catName').textContent = c[1];
+  $('pages').innerHTML = c[2].map((n, j) =>
+    `<img src="${set.dir}/page-${pad(n)}.jpg" width="1600" height="${set.h}" ${j ? 'loading="lazy" ' : ''}alt="${c[1]} proof, page ${j + 1} of ${c[2].length}">`).join('');
+  $('nextName').textContent = 'Next: ' + nxt[1];
+  $('next').dataset.cat = nxt[0];
+  scrollTo(0, 0);
+}
+function go(hash) { history.pushState(null, '', '#' + hash); render(); }
+const setNow = () => (SETS[location.hash.slice(1).split('/')[0]] ? location.hash.slice(1).split('/')[0] : 'apparel');
+
+document.querySelectorAll('[role="tab"]').forEach(b => b.addEventListener('click', () => go(b.dataset.set)));
+$('grid').addEventListener('click', e => { const t = e.target.closest('[data-cat]'); if (t) go(setNow() + '/' + t.dataset.cat); });
+$('back').addEventListener('click', () => go(setNow()));
+$('next').addEventListener('click', () => go(setNow() + '/' + $('next').dataset.cat));
+addEventListener('popstate', render);
+render();
+</script>
 </body>
 </html>
